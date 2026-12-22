@@ -16,7 +16,7 @@ final class AuditService extends Service
             'target_type' => substr($targetType, 0, 40),
             'target_id' => substr((string) $targetId, 0, 64),
             'meta' => $meta === [] ? null : json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'ip_address' => substr($this->app->request()->server('REMOTE_ADDR'), 0, 45),
+            'ip_address' => substr($this->app->request()->ip(), 0, 45),
             'created_at' => now_utc(),
         ]);
     }

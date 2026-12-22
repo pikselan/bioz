@@ -83,6 +83,7 @@ final class AdminService extends Service
         ]);
         $this->model(PlanService::class)->forget();
         $this->audit('plan_set', 'workspace', $workspaceId, ['plan' => $plan['code'], 'until' => $end], $workspaceId);
+        $this->app->get(WebhookService::class)->subscriptionChanged($workspaceId);
     }
 
     public function updatePlan(int $planId, array $input): void

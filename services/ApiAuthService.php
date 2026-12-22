@@ -13,6 +13,14 @@ use Bioz\Models\Workspace;
 /** Bearer API-key authentication with scopes, plan checks and rate limiting. */
 final class ApiAuthService extends Service
 {
+    /** @var array|null the key of the current API request */
+    private $key;
+
+    public function currentKey(): ?array
+    {
+        return $this->key;
+    }
+
     public function authenticate(Request $request, ?string $scope = null): void
     {
         $token = $request->bearerToken();
@@ -35,7 +43,10 @@ final class ApiAuthService extends Service
             throw new HttpException(403, 'Akun atau workspace pemilik API key tidak aktif.', 'account_inactive');
         }
 
-        $plan = $this->model(PlanService::class)->effectivePlan((int) $workspace['id']);
+        $plans = $this->model(PlanService::class);
+        $plan = $plans->effectivePlan((int) $workspace['id']);
+        // Members lose write access when the plan no longer has team seats.
+        $workspace = $plans->applySeatLimit($workspace);
         $this->rateLimit((int) $key['id'], (int) $plan['api_rate_per_minute']);
 
         if ($plan['api_access'] === 'none') {
@@ -49,6 +60,9 @@ final class ApiAuthService extends Service
                 if ($plan['api_access'] !== 'full') {
                     throw new HttpException(403, 'Paket Anda hanya mengizinkan akses API baca.', 'plan_read_only');
                 }
+                if ($user['email_verified_at'] === null && $this->app->config()->get('security.require_email_verification')) {
+                    throw new HttpException(403, 'Verifikasi email akun Anda terlebih dahulu.', 'email_unverified');
+                }
                 if ($workspace['role'] === 'viewer') {
                     throw new HttpException(403, 'Peran viewer tidak dapat mengubah data.', 'forbidden');
                 }
@@ -56,6 +70,7 @@ final class ApiAuthService extends Service
         }
 
         $keys->touch($key);
+        $this->key = $key;
         $this->app->auth()->actAs($user, $workspace);
     }
 

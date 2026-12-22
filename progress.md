@@ -1,7 +1,7 @@
 # Progress Bioz
 
 **Diperbarui:** 22 Desember 2026
-**Perkiraan total:** ± 80% (batch 1–4 selesai; batch 5 berikutnya)
+**Status:** kelima batch selesai dikerjakan. Sebelum dipakai di produksi, uji dulu hal di bagian "Belum diuji".
 
 Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
@@ -13,7 +13,7 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 | 2 | Shortlink & afiliasi, redirect | `[x]` Selesai |
 | 3 | Bio builder & kompresi upload | `[x]` Selesai |
 | 4 | Billing/kuota, admin, analitik | `[x]` Selesai |
-| 5 | REST API, `docs/API.md`, README lengkap | `[ ]` Berikutnya |
+| 5 | REST API, `docs/API.md`, README lengkap | `[x]` Selesai |
 
 ## Batch 1: fondasi
 
@@ -31,30 +31,40 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
 ## Batch 3: halaman bio
 
-- [x] Builder blok (link, produk, sosial, pengumuman, embed, pemisah), urut seret, tema, pratinjau
+- [x] Builder blok (link, produk, sosial, teks, pengumuman, embed, pemisah), urut seret, tema, pratinjau
 - [x] Upload gambar dikompres ulang (WebP bila didukung GD, jika tidak JPEG/PNG)
 
 ## Batch 4: billing, admin, analitik
 
-- [x] Billing prabayar: invoice, transfer manual + konfirmasi admin, Midtrans, Xendit, Tripay, webhook bertanda tangan, masa coba, masa tenggang
-- [~] Gateway online diuji dengan server tiruan; belum dengan sandbox asli Midtrans/Xendit/Tripay
+- [x] Billing prabayar: invoice, transfer manual + konfirmasi admin, webhook bertanda tangan, masa coba, masa tenggang
+- [~] Midtrans, Xendit, Tripay: diuji dengan server tiruan; belum dengan sandbox asli
 - [x] Analitik (ringkasan, harian, sumber, perangkat, negara) dan ekspor CSV/XLSX sesuai paket
-- [x] Panel super admin: pengguna, pembayaran, paket & harga, laporan & moderasi, domain diblokir, pengaturan, log audit (`php bin/make-admin.php email`)
+- [x] Panel super admin: pengguna, pembayaran, paket & harga, laporan & moderasi, domain diblokir, pengaturan, log audit
 - [x] Laporan penyalahgunaan publik (`/report`)
 - [x] Tim (tambah/ubah peran/keluarkan anggota) dan domain kustom (verifikasi TXT)
 
+## Batch 5: API dan dokumentasi
+
+- [x] REST API `/api/v1`: akun, shortlink, halaman bio & blok, analitik; API key dengan scope dan rate limit
+- [x] Webhook keluar bertanda tangan dengan pengiriman ulang
+- [x] Dashboard "API & Webhook"
+- [x] `docs/API.md` dan `README.md`
+
 ## Pengujian
 
-- `tests/run.php`: **69 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
-- `tests/lint.php`: semua file PHP bersih di 7.3.
+- `tests/run.php`: **77 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
+- `tests/lint.php`: semua file PHP bersih di 7.3 dan 8.4.
+- `database/schema.sql` berhasil diimpor ke database kosong.
+- Alur API dicoba lewat HTTP (buat, ubah, hapus shortlink; galat 400/401/404).
 - Screenshot Chromium desktop dan mobile halaman utama (tanpa error konsol atau pelanggaran CSP).
 
 ## Belum diuji (keterbatasan lingkungan pengembangan)
 
-- Suite penuh di PHP 8.2–8.4: koneksi DB di runtime WASM yang dipakai rusak pada versi itu.
-- Apache `.htaccess` dan Nginx + PHP-FPM sungguhan.
+- Apache `.htaccess` dan Nginx + PHP-FPM sungguhan (pengembangan memakai PHP-WASM).
+- Suite penuh di PHP 8.1 ke atas: koneksi database di runtime WASM yang dipakai rusak pada versi baru.
 - MySQL 8 (baru MariaDB 10.11).
-- Pengiriman email via SMTP atau `mail()` ke server nyata (baru driver `log`/`array`).
+- Email lewat SMTP atau `mail()` ke server nyata (baru driver `log`/`array`).
+- Sandbox payment gateway asli.
 
 ## Keputusan arsitektur
 
@@ -64,13 +74,16 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 - Waktu disimpan UTC dan ditampilkan sesuai `APP_TIMEZONE` (Asia/Jakarta).
 - CSP `script-src 'self'`: tanpa JS inline atau CDN. Tailwind di-build statis dan hasilnya di-commit.
 
-## Aturan billing (bisa diubah)
+## Aturan yang dipilih (bisa diubah)
 
 - Prabayar, tanpa perpanjangan otomatis; masa tenggang 7 hari.
 - Perpanjangan dihitung dari akhir periode lama; upgrade mengubah sisa nilai menjadi tambahan waktu; downgrade menunggu periode habis.
 - Satu masa coba per workspace. Refund tidak langsung mencabut akses.
+- Paket tanpa batas waktu (diberikan admin) hanya bisa diganti oleh admin.
+- Batas selain harga, shortlink, dan halaman bio pada Starter/Premium adalah usulan; ubah di Admin → Paket.
 
-## Tugas berikutnya (batch 5)
+## Kemungkinan lanjutan (di luar 5 batch)
 
-- [ ] REST API `/api/v1` (shortlink, halaman bio, analitik, webhook keluar) + UI API key dan webhook
-- [ ] `docs/API.md` dan README lengkap
+- [ ] Undangan tim lewat email (sekarang anggota harus sudah punya akun)
+- [ ] Unggah gambar lewat API
+- [ ] Penerbitan SSL otomatis untuk domain kustom

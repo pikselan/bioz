@@ -28,6 +28,7 @@ $menu = [
 if ($workspace !== null && in_array($workspace['role'], \Bioz\Controllers\Controller::MANAGERS, true)) {
     $menu['team'] = ['/dashboard/team', 'Tim', 'team'];
     $menu['domains'] = ['/dashboard/domains', 'Domain', 'globe'];
+    $menu['api'] = ['/dashboard/api', 'API & Webhook', 'key'];
     $menu['billing'] = ['/dashboard/billing', 'Paket & Tagihan', 'card'];
 }
 $menu['settings'] = ['/dashboard/settings', 'Akun', 'gear'];

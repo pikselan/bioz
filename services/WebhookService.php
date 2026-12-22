@@ -7,6 +7,8 @@ namespace Bioz\Services;
 use Bioz\Core\IpRange;
 use Bioz\Core\UrlGuard;
 use Bioz\Core\ValidationException;
+use Bioz\Models\Plan;
+use Bioz\Models\Subscription;
 use Bioz\Models\WebhookDelivery;
 use Bioz\Models\WebhookEndpoint;
 
@@ -39,6 +41,22 @@ final class WebhookService extends Service
                 $this->attempt($id);
             });
         }
+    }
+
+    /** Sends subscription.updated with the current state of the workspace's plan. */
+    public function subscriptionChanged(int $workspaceId): void
+    {
+        $subscription = $this->model(Subscription::class)->findByWorkspace($workspaceId);
+        if ($subscription === null) {
+            return;
+        }
+        $plan = $this->model(Plan::class)->find((int) $subscription['plan_id']);
+        $this->dispatch($workspaceId, 'subscription.updated', [
+            'plan' => $plan['code'] ?? null,
+            'status' => $subscription['status'],
+            'trial_ends_at' => iso_utc($subscription['trial_ends_at']),
+            'current_period_end' => iso_utc($subscription['current_period_end']),
+        ]);
     }
 
     public function queue(array $endpoint, string $event, array $data): int

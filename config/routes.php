@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 use Bioz\Controllers\AdminController;
 use Bioz\Controllers\AnalyticsController;
+use Bioz\Controllers\Api\AccountController as ApiAccountController;
+use Bioz\Controllers\Api\AnalyticsController as ApiAnalyticsController;
+use Bioz\Controllers\Api\BioController as ApiBioController;
 use Bioz\Controllers\Api\BillingWebhookController;
+use Bioz\Controllers\Api\LinkController as ApiLinkController;
 use Bioz\Controllers\AuthController;
 use Bioz\Controllers\BillingController;
 use Bioz\Controllers\BioController;
 use Bioz\Controllers\DashboardController;
+use Bioz\Controllers\DeveloperController;
 use Bioz\Controllers\DomainController;
 use Bioz\Controllers\HomeController;
 use Bioz\Controllers\LinkController;
@@ -52,6 +57,14 @@ return static function (Router $router): void {
         $router->post('/settings/password', [SettingsController::class, 'updatePassword']);
         $router->post('/settings/sessions/revoke-others', [SettingsController::class, 'revokeOtherSessions']);
         $router->post('/settings/sessions/{id:\d+}/revoke', [SettingsController::class, 'revokeSession']);
+
+        $router->get('/api', [DeveloperController::class, 'index']);
+        $router->post('/api/keys', [DeveloperController::class, 'storeKey']);
+        $router->post('/api/keys/{id:\d+}/revoke', [DeveloperController::class, 'revokeKey']);
+        $router->post('/api/webhooks', [DeveloperController::class, 'storeWebhook']);
+        $router->post('/api/webhooks/{id:\d+}/toggle', [DeveloperController::class, 'toggleWebhook']);
+        $router->post('/api/webhooks/{id:\d+}/test', [DeveloperController::class, 'testWebhook']);
+        $router->post('/api/webhooks/{id:\d+}/delete', [DeveloperController::class, 'destroyWebhook']);
 
         $router->get('/links', [LinkController::class, 'index']);
         $router->get('/links/new', [LinkController::class, 'create']);
@@ -122,6 +135,35 @@ return static function (Router $router): void {
         $router->get('/settings', [AdminController::class, 'settings']);
         $router->post('/settings', [AdminController::class, 'updateSettings']);
         $router->get('/audit', [AdminController::class, 'audit']);
+    });
+
+    // REST API: Bearer API keys, see docs/API.md.
+    $router->group(['prefix' => '/api/v1', 'middleware' => ['api']], static function (Router $router): void {
+        $read = ['scope' => 'read'];
+        $links = ['scope' => 'links:write'];
+        $bio = ['scope' => 'bio:write'];
+        $analytics = ['scope' => 'analytics:read'];
+
+        $router->get('/me', [ApiAccountController::class, 'show'], $read);
+
+        $router->get('/links', [ApiLinkController::class, 'index'], $read);
+        $router->post('/links', [ApiLinkController::class, 'store'], $links);
+        $router->get('/links/{id:\d+}', [ApiLinkController::class, 'show'], $read);
+        $router->patch('/links/{id:\d+}', [ApiLinkController::class, 'update'], $links);
+        $router->delete('/links/{id:\d+}', [ApiLinkController::class, 'destroy'], $links);
+        $router->get('/links/{id:\d+}/analytics', [ApiAnalyticsController::class, 'link'], $analytics);
+
+        $router->get('/bio-pages', [ApiBioController::class, 'index'], $read);
+        $router->post('/bio-pages', [ApiBioController::class, 'store'], $bio);
+        $router->get('/bio-pages/{id:\d+}', [ApiBioController::class, 'show'], $read);
+        $router->patch('/bio-pages/{id:\d+}', [ApiBioController::class, 'update'], $bio);
+        $router->delete('/bio-pages/{id:\d+}', [ApiBioController::class, 'destroy'], $bio);
+        $router->post('/bio-pages/{id:\d+}/blocks', [ApiBioController::class, 'storeBlock'], $bio);
+        $router->post('/bio-pages/{id:\d+}/blocks/reorder', [ApiBioController::class, 'reorder'], $bio);
+        $router->patch('/bio-pages/{id:\d+}/blocks/{blockId:\d+}', [ApiBioController::class, 'updateBlock'], $bio);
+        $router->delete('/bio-pages/{id:\d+}/blocks/{blockId:\d+}', [ApiBioController::class, 'destroyBlock'], $bio);
+
+        $router->get('/analytics', [ApiAnalyticsController::class, 'workspaceSummary'], $analytics);
     });
 
     // Payment notifications (signature checked, no session or CSRF token).

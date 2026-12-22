@@ -238,6 +238,15 @@ final class BillingService extends Service
         }
         $plan = $this->model(Plan::class)->find((int) $paid['plan_id']);
         $this->app->get(AuditService::class)->log('billing.paid', 'invoice', $paid['number'], ['amount' => (int) $paid['amount']], (int) $paid['workspace_id']);
+        $webhooks = $this->app->get(WebhookService::class);
+        $webhooks->dispatch((int) $paid['workspace_id'], 'invoice.paid', [
+            'number' => $paid['number'],
+            'amount' => (int) $paid['amount'],
+            'plan' => $plan['code'],
+            'billing_cycle' => $paid['billing_cycle'],
+            'period_end' => iso_utc($paid['period_end']),
+        ]);
+        $webhooks->subscriptionChanged((int) $paid['workspace_id']);
         $owner = $this->model(Workspace::class)->owner((int) $paid['workspace_id']);
         if ($owner !== null) {
             $this->mail($owner['email'], 'Pembayaran diterima: paket ' . $plan['name'], 'emails/notice', [
@@ -339,6 +348,7 @@ final class BillingService extends Service
         });
         $this->model(PlanService::class)->forget();
         $this->app->get(AuditService::class)->log('billing.trial_started', 'workspace', $workspaceId, ['plan' => $plan['code']], $workspaceId);
+        $this->app->get(WebhookService::class)->subscriptionChanged($workspaceId);
         return $plan;
     }
 
