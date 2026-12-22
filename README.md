@@ -2,7 +2,7 @@
 
 SaaS shortlink, link afiliasi, dan halaman bio untuk **bioz.my.id**. PHP native (7.3+), MariaDB/MySQL, tanpa framework dan tanpa Docker.
 
-> **Status:** Batch 1 dari 5 selesai (fondasi, akun, autentikasi). Shortlink, bio builder, billing/admin, analitik, dan REST API belum tersedia. Rincian ada di [`progress.md`](progress.md). README lengkap dan `docs/API.md` dibuat di batch 5.
+> **Status:** Batch 1–4 selesai (akun, shortlink, halaman bio, billing, admin, analitik). REST API, `docs/API.md`, dan README lengkap dibuat di batch 5. Rincian ada di [`progress.md`](progress.md).
 
 ## Struktur
 
@@ -49,6 +49,7 @@ Dengan `MAIL_DRIVER=log`, email ditulis ke `storage/logs/mail-*.log`. Bila `APP_
 2. Buat `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://bioz.my.id` (dipakai untuk tautan email), `APP_KEY` acak, `FORCE_HTTPS=true`, dan `MAIL_DRIVER=smtp` atau `mail`.
 3. Pastikan `storage/` dapat ditulis oleh PHP.
 4. `php bin/migrate.php` (ulangi setiap kali memperbarui kode).
+   Daftar lewat `/register`, lalu jadikan akun itu super admin: `php bin/make-admin.php email@anda.com`.
 5. Cron setiap 5 menit: `*/5 * * * * php /path/bioz/cron/cleanup.php >/dev/null 2>&1`
 6. Di belakang CDN atau reverse proxy, isi `TRUSTED_PROXIES` supaya IP asli terbaca.
 

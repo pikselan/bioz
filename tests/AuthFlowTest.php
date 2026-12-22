@@ -188,6 +188,14 @@ final class AuthFlowTest extends TestCase
         $alice->post('/dashboard/settings/sessions/revoke-others');
         $this->assertRedirect('/login', $second->get('/dashboard'));
         $this->assertStatus(200, $alice->get('/dashboard'));
+
+        // One specific device can be revoked too.
+        $third = $this->browser();
+        $third->post('/login', ['email' => 'alice@example.com', 'password' => self::PASSWORD]);
+        $thirdId = (int) $this->db()->value('SELECT MAX(id) FROM user_sessions');
+        $this->assertRedirect('/dashboard/settings', $alice->post('/dashboard/settings/sessions/' . $thirdId . '/revoke'));
+        $this->assertRedirect('/login', $third->get('/dashboard'));
+        $this->assertStatus(200, $alice->get('/dashboard'));
     }
 
     public function testCannotSwitchIntoAnotherTenant(): void

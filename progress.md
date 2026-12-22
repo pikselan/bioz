@@ -1,7 +1,7 @@
 # Progress Bioz
 
 **Diperbarui:** 22 Desember 2026
-**Perkiraan total:** ± 25% (batch 1 dari 5 selesai; batch 2–5 belum dimulai)
+**Perkiraan total:** ± 80% (batch 1–4 selesai; batch 5 berikutnya)
 
 Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
@@ -10,30 +10,44 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 | Batch | Cakupan | Status |
 |---|---|---|
 | 1 | Struktur, skema DB, konfigurasi, auth, router | `[x]` Selesai |
-| 2 | Shortlink & afiliasi, redirect | `[ ]` Berikutnya |
-| 3 | Bio builder & kompresi upload | `[ ]` |
-| 4 | Billing/kuota, admin, analitik | `[ ]` |
-| 5 | REST API, `docs/API.md`, README lengkap | `[ ]` |
+| 2 | Shortlink & afiliasi, redirect | `[x]` Selesai |
+| 3 | Bio builder & kompresi upload | `[x]` Selesai |
+| 4 | Billing/kuota, admin, analitik | `[x]` Selesai |
+| 5 | REST API, `docs/API.md`, README lengkap | `[ ]` Berikutnya |
 
-## Batch 1: detail
+## Batch 1: fondasi
 
 - [x] Struktur `config/ core/ controllers/ models/ services/ public/`, autoloader PSR-4 tanpa Composer
-- [x] 6 migrasi + `database/schema.sql` (utf8mb4_unicode_ci), 3 paket awal (Free, Pro, Business)
-- [x] Konfigurasi `.env`, router, kernel HTTP, halaman error HTML/JSON
-- [x] Daftar (honeypot, rate limit), masuk/keluar, verifikasi email, lupa/reset password
-- [x] Kelola sesi/perangkat (cabut satu atau semua), ubah profil dan password
-- [x] Workspace per akun + peran (owner/admin/editor/viewer), pergantian workspace
-- [x] Keamanan: CSRF, Argon2id (fallback bcrypt), rate limit berbasis DB, CSP dan header HTTP, escape output
-- [x] Halaman publik (beranda, harga), dashboard awal, tema terang/gelap/ikuti perangkat, responsif
-- [x] Rewrite Apache (`.htaccess`), contoh Nginx, cron pembersihan
-- [~] API key Bearer: model, middleware, scope, batas per paket, dan header rate limit sudah teruji. UI pembuatan key dan endpoint `/api/v1` ada di batch 5.
-- [~] README: panduan instalasi dasar sudah ada; versi lengkap di batch 5.
+- [x] 6 migrasi + `database/schema.sql` (utf8mb4_unicode_ci), paket awal Free (Rp0), Starter (Rp25.000), Premium (Rp100.000)
+- [x] Daftar, masuk/keluar, verifikasi email, reset password, kelola sesi/perangkat, profil
+- [x] Workspace + peran (owner/admin/editor/viewer), CSRF, rate limit, CSP, tema terang/gelap/otomatis
 
-## Pengujian yang sudah dilakukan
+## Batch 2: shortlink & afiliasi
 
-- `tests/run.php`: **24 lulus, 0 gagal** (164 assertion) di PHP 7.3.33, 7.4.33, dan 8.0.30, database MariaDB 10.11.20, tanpa warning.
-- `tests/lint.php`: semua file PHP bersih di 7.3; juga bersih di 8.2 dan 8.4.
-- Alur daftar → verifikasi → masuk → keluar diuji lewat HTTP nyata; screenshot Chromium desktop dan mobile (tanpa error konsol atau pelanggaran CSP).
+- [x] CRUD shortlink: slug Base62 atau alias, reserved route, nonaktif, jadwal kedaluwarsa, hapus, kuota
+- [x] Validasi URL (tolak `javascript:`, `data:`, `file:`, host internal, domain diblokir)
+- [x] Redirect 302/301, link berpassword, interstitial/disclosure, badge marketplace, UTM/sub-ID
+- [x] Routing geo/perangkat, pencatatan klik setelah respons, unik harian tanpa menyimpan IP
+
+## Batch 3: halaman bio
+
+- [x] Builder blok (link, produk, sosial, pengumuman, embed, pemisah), urut seret, tema, pratinjau
+- [x] Upload gambar dikompres ulang (WebP bila didukung GD, jika tidak JPEG/PNG)
+
+## Batch 4: billing, admin, analitik
+
+- [x] Billing prabayar: invoice, transfer manual + konfirmasi admin, Midtrans, Xendit, Tripay, webhook bertanda tangan, masa coba, masa tenggang
+- [~] Gateway online diuji dengan server tiruan; belum dengan sandbox asli Midtrans/Xendit/Tripay
+- [x] Analitik (ringkasan, harian, sumber, perangkat, negara) dan ekspor CSV/XLSX sesuai paket
+- [x] Panel super admin: pengguna, pembayaran, paket & harga, laporan & moderasi, domain diblokir, pengaturan, log audit (`php bin/make-admin.php email`)
+- [x] Laporan penyalahgunaan publik (`/report`)
+- [x] Tim (tambah/ubah peran/keluarkan anggota) dan domain kustom (verifikasi TXT)
+
+## Pengujian
+
+- `tests/run.php`: **69 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
+- `tests/lint.php`: semua file PHP bersih di 7.3.
+- Screenshot Chromium desktop dan mobile halaman utama (tanpa error konsol atau pelanggaran CSP).
 
 ## Belum diuji (keterbatasan lingkungan pengembangan)
 
@@ -44,23 +58,19 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
 ## Keputusan arsitektur
 
-- Slug shortlink dan halaman bio berbagi satu tabel `slugs` (peka huruf besar/kecil), jadi tidak mungkin bentrok. Slug yang dilepas hanya bisa dipakai lagi oleh workspace yang sama.
-- Setiap data konten memuat `workspace_id`; pencarian memakai `findForWorkspace()`.
-- Link dan halaman bio memakai soft delete. Token email, token sesi, dan API key hanya disimpan sebagai hash. Analitik tidak menyimpan alamat IP.
+- Slug shortlink dan halaman bio berbagi satu tabel `slugs` (peka huruf besar/kecil), jadi tidak bisa bentrok. Slug yang dilepas hanya bisa dipakai lagi oleh workspace yang sama.
+- Setiap data konten memuat `workspace_id`; pencarian selalu dibatasi workspace.
+- Link dan halaman bio memakai soft delete. Token email, token sesi, dan API key hanya disimpan sebagai hash.
 - Waktu disimpan UTC dan ditampilkan sesuai `APP_TIMEZONE` (Asia/Jakarta).
 - CSP `script-src 'self'`: tanpa JS inline atau CDN. Tailwind di-build statis dan hasilnya di-commit.
-- `APP_URL` kosong di produksi otomatis menjadi `https://bioz.my.id`, sehingga tautan email tidak pernah diambil dari header `Host`.
-- Email dikirim setelah respons (deferred) agar lama SMTP tidak membocorkan apakah email terdaftar.
 
-## Blocker
+## Aturan billing (bisa diubah)
 
-Tidak ada.
+- Prabayar, tanpa perpanjangan otomatis; masa tenggang 7 hari.
+- Perpanjangan dihitung dari akhir periode lama; upgrade mengubah sisa nilai menjadi tambahan waktu; downgrade menunggu periode habis.
+- Satu masa coba per workspace. Refund tidak langsung mencabut akses.
 
-## Tugas berikutnya (batch 2)
+## Tugas berikutnya (batch 5)
 
-- [ ] CRUD shortlink: slug Base62 otomatis atau alias (sesuai paket), reserved route, nonaktif, jadwal kedaluwarsa, hapus
-- [ ] Validasi URL ketat (tolak `javascript:`, `data:`, `file:`, host internal)
-- [ ] Redirect 302 (default) / 301, link berpassword, interstitial/disclosure
-- [ ] Mode afiliasi: nama produk, harga, badge marketplace, sub-ID/UTM otomatis
-- [ ] Routing geo/perangkat, pencatatan klik asinkron
-- [ ] Penegakan kuota link per paket
+- [ ] REST API `/api/v1` (shortlink, halaman bio, analitik, webhook keluar) + UI API key dan webhook
+- [ ] `docs/API.md` dan README lengkap

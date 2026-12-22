@@ -10,6 +10,7 @@ use Bioz\Core\Response;
 use Bioz\Core\UrlGuard;
 use Bioz\Models\BioBlock;
 use Bioz\Models\BioPage;
+use Bioz\Models\BlockedDomain;
 use Bioz\Models\Link;
 use Bioz\Models\Slug;
 use Bioz\Models\Workspace;
@@ -55,7 +56,7 @@ final class RedirectController extends Controller
             return $this->unavailable(404, 'Tautan tidak aktif', 'Pemilik tautan sedang menonaktifkannya.');
         }
         if ($status === 'expired') {
-            if (!empty($link['expired_url'])) {
+            if (!empty($link['expired_url']) && $this->app->get(BlockedDomain::class)->match(UrlGuard::host($link['expired_url'])) === null) {
                 return $this->redirectTo($link['expired_url'], 302);
             }
             return $this->unavailable(410, 'Tautan sudah kedaluwarsa', 'Masa berlaku tautan ini sudah berakhir.');
@@ -82,6 +83,10 @@ final class RedirectController extends Controller
 
         $links = $this->app->get(LinkService::class);
         $destination = $links->destinationFor($link, $request);
+        // Domains blocked after the link was created stop redirecting too.
+        if ($this->app->get(BlockedDomain::class)->match(UrlGuard::host($destination)) !== null) {
+            return $this->unavailable(410, 'Tautan diblokir', 'Domain tujuan dilaporkan berbahaya.');
+        }
         $target = ['workspace_id' => $link['workspace_id'], 'link_id' => (int) $link['id']];
         if ($block !== null) {
             $target += ['page_id' => (int) $block['page_id'], 'block_id' => (int) $block['id']];

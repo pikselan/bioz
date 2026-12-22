@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Housekeeping: webhook retries, plus purging of expired rate-limit buckets,
+// Housekeeping: webhook retries, subscription/invoice expiry, plus purging of expired rate-limit buckets,
 // sessions, tokens, old analytics and webhook logs.
 // Cron (every 5 minutes): */5 * * * * php /path/to/bioz/cron/cleanup.php >/dev/null 2>&1
 if (PHP_SAPI !== 'cli') {
@@ -16,6 +16,7 @@ use Bioz\Models\UserSession;
 use Bioz\Models\UserToken;
 use Bioz\Models\WebhookDelivery;
 use Bioz\Services\AnalyticsService;
+use Bioz\Services\BillingService;
 use Bioz\Services\WebhookService;
 
 $app = bioz_app();
@@ -30,6 +31,8 @@ try {
     ];
     $webhooks = $app->get(WebhookService::class)->retryDue();
     echo 'webhook: ' . $webhooks['delivered'] . ' terkirim, ' . $webhooks['failed'] . " gagal\n";
+    $billing = $app->get(BillingService::class)->expire();
+    echo 'penagihan: ' . $billing['subscriptions'] . ' langganan berakhir, ' . $billing['invoices'] . " invoice kedaluwarsa\n";
 } catch (Throwable $exception) {
     $app->logger()->exception($exception);
     fwrite(STDERR, 'Cleanup failed: ' . $exception->getMessage() . PHP_EOL);

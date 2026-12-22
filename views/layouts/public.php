@@ -28,6 +28,7 @@
         <p>&copy; <?= gmdate('Y') ?> Bioz &mdash; bioz.my.id</p>
         <nav class="flex flex-wrap justify-center gap-4">
             <a class="hover:text-slate-800 dark:hover:text-slate-200" href="/pricing">Harga</a>
+            <a class="hover:text-slate-800 dark:hover:text-slate-200" href="/report">Laporkan penyalahgunaan</a>
         </nav>
     </div>
 </footer>

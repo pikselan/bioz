@@ -75,3 +75,12 @@
         </ul>
     </section>
 </div>
+<?php if ($app->auth()->workspace()['role'] !== 'owner'): ?>
+    <section class="card mt-6 flex flex-wrap items-center gap-3 p-5">
+        <p class="text-sm">Anda anggota workspace <strong><?= e($app->auth()->workspace()['name']) ?></strong>.</p>
+        <form method="post" action="/dashboard/team/leave" class="ml-auto" data-confirm="Keluar dari workspace ini?">
+            <?= csrf_field() ?>
+            <button class="btn-danger">Keluar dari workspace</button>
+        </form>
+    </section>
+<?php endif; ?>

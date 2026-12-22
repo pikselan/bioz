@@ -13,6 +13,11 @@
 }
 
 @layer components {
+    progress.meter { @apply block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-200 dark:bg-slate-800; }
+    progress.meter::-webkit-progress-bar { @apply bg-slate-200 dark:bg-slate-800; }
+    progress.meter::-webkit-progress-value { @apply bg-brand-500; }
+    progress.meter::-moz-progress-bar { @apply bg-brand-500; }
+
     .btn {
         @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
             focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2

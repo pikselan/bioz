@@ -2,15 +2,22 @@
 
 declare(strict_types=1);
 
+use Bioz\Controllers\AdminController;
+use Bioz\Controllers\AnalyticsController;
+use Bioz\Controllers\Api\BillingWebhookController;
 use Bioz\Controllers\AuthController;
+use Bioz\Controllers\BillingController;
 use Bioz\Controllers\BioController;
 use Bioz\Controllers\DashboardController;
+use Bioz\Controllers\DomainController;
 use Bioz\Controllers\HomeController;
 use Bioz\Controllers\LinkController;
 use Bioz\Controllers\MediaController;
 use Bioz\Controllers\PublicPageController;
 use Bioz\Controllers\RedirectController;
+use Bioz\Controllers\ReportController;
 use Bioz\Controllers\SettingsController;
+use Bioz\Controllers\TeamController;
 use Bioz\Core\Router;
 
 /*
@@ -70,7 +77,56 @@ return static function (Router $router): void {
         $router->post('/bio/{id:\d+}/blocks/{block:\d+}/toggle', [BioController::class, 'toggleBlock']);
         $router->post('/bio/{id:\d+}/blocks/{block:\d+}/move', [BioController::class, 'moveBlock']);
         $router->post('/bio/{id:\d+}/blocks/{block:\d+}/delete', [BioController::class, 'destroyBlock']);
+
+        $router->get('/team', [TeamController::class, 'index']);
+        $router->post('/team', [TeamController::class, 'add']);
+        $router->post('/team/leave', [TeamController::class, 'leave']);
+        $router->post('/team/{id:\d+}', [TeamController::class, 'updateRole']);
+        $router->post('/team/{id:\d+}/delete', [TeamController::class, 'remove']);
+
+        $router->get('/domains', [DomainController::class, 'index']);
+        $router->post('/domains', [DomainController::class, 'store']);
+        $router->post('/domains/{id:\d+}', [DomainController::class, 'update']);
+        $router->post('/domains/{id:\d+}/verify', [DomainController::class, 'verify']);
+        $router->post('/domains/{id:\d+}/delete', [DomainController::class, 'destroy']);
+
+        $router->get('/analytics', [AnalyticsController::class, 'index']);
+        $router->get('/analytics/export', [AnalyticsController::class, 'export']);
+
+        $router->get('/billing', [BillingController::class, 'index']);
+        $router->post('/billing/checkout', [BillingController::class, 'checkout']);
+        $router->post('/billing/trial', [BillingController::class, 'trial']);
+        $router->get('/billing/invoices/{id:\d+}', [BillingController::class, 'invoice']);
+        $router->post('/billing/invoices/{id:\d+}/confirm', [BillingController::class, 'confirm']);
+        $router->post('/billing/invoices/{id:\d+}/cancel', [BillingController::class, 'cancel']);
     });
+
+    $router->get('/report', [ReportController::class, 'show']);
+    $router->post('/report', [ReportController::class, 'store']);
+
+    $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'admin']], static function (Router $router): void {
+        $router->get('', [AdminController::class, 'index']);
+        $router->get('/users', [AdminController::class, 'users']);
+        $router->post('/users/{id:\d+}/status', [AdminController::class, 'userStatus']);
+        $router->post('/workspaces/{id:\d+}/plan', [AdminController::class, 'setPlan']);
+        $router->get('/payments', [AdminController::class, 'payments']);
+        $router->post('/payments/{id:\d+}', [AdminController::class, 'payment']);
+        $router->get('/plans', [AdminController::class, 'plans']);
+        $router->post('/plans/{id:\d+}', [AdminController::class, 'updatePlan']);
+        $router->get('/reports', [AdminController::class, 'reports']);
+        $router->post('/reports/{id:\d+}', [AdminController::class, 'handleReport']);
+        $router->post('/moderate', [AdminController::class, 'moderate']);
+        $router->get('/blocked-domains', [AdminController::class, 'domains']);
+        $router->post('/blocked-domains', [AdminController::class, 'blockDomain']);
+        $router->post('/blocked-domains/{id:\d+}/delete', [AdminController::class, 'unblockDomain']);
+        $router->get('/settings', [AdminController::class, 'settings']);
+        $router->post('/settings', [AdminController::class, 'updateSettings']);
+        $router->get('/audit', [AdminController::class, 'audit']);
+    });
+
+    // Payment notifications (signature checked, no session or CSRF token).
+    $router->post('/api/v1/webhooks/billing', [BillingWebhookController::class, 'receive'], ['csrf' => false]);
+    $router->post('/api/v1/webhooks/billing/{gateway:midtrans|xendit|tripay}', [BillingWebhookController::class, 'receive'], ['csrf' => false]);
 
     // Public media and tracked bio buttons, also served on customers' domains.
     $router->get('/media/{workspace:\d+}/{file:[a-f0-9]{32}\.(?:webp|jpg|png)}', [MediaController::class, 'show'], ['domain' => true]);

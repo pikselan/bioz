@@ -19,13 +19,21 @@ $icons = [
     'users' => '<circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 21a8 8 0 0 1 16 0"/>',
     'list' => '<path stroke-linecap="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
 ];
-// Each batch adds its pages here, so the menu never links to a 404.
 $menu = [
     'dashboard' => ['/dashboard', 'Dashboard', 'home'],
     'links' => ['/dashboard/links', 'Shortlink', 'link'],
     'bio' => ['/dashboard/bio', 'Halaman Bio', 'bio'],
-    'settings' => ['/dashboard/settings', 'Akun', 'gear'],
+    'analytics' => ['/dashboard/analytics', 'Analitik', 'chart'],
 ];
+if ($workspace !== null && in_array($workspace['role'], \Bioz\Controllers\Controller::MANAGERS, true)) {
+    $menu['team'] = ['/dashboard/team', 'Tim', 'team'];
+    $menu['domains'] = ['/dashboard/domains', 'Domain', 'globe'];
+    $menu['billing'] = ['/dashboard/billing', 'Paket & Tagihan', 'card'];
+}
+$menu['settings'] = ['/dashboard/settings', 'Akun', 'gear'];
+if ($app->auth()->isSuperAdmin()) {
+    $menu['admin'] = ['/admin', 'Admin', 'shield'];
+}
 ?><!doctype html>
 <html lang="id" class="h-full">
 <head>

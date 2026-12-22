@@ -72,10 +72,19 @@ return static function (string $basePath): array {
         ],
         'billing' => [
             'gateway' => Env::get('BILLING_GATEWAY', 'manual'),
+            // false = gateway sandbox URLs
+            'production' => Env::bool('BILLING_PRODUCTION', false),
+            // Shown on manual invoices; the super admin can override it in the panel.
+            'manual_instructions' => str_replace('\\n', "\n", (string) Env::get('MANUAL_PAYMENT_INSTRUCTIONS', '')),
             'webhook_secret' => (string) Env::get('BILLING_WEBHOOK_SECRET', ''),
             'midtrans_server_key' => (string) Env::get('MIDTRANS_SERVER_KEY', ''),
+            'midtrans_signature_key' => (string) Env::get('MIDTRANS_SIGNATURE_KEY', ''),
+            'xendit_secret_key' => (string) Env::get('XENDIT_SECRET_KEY', ''),
             'xendit_callback_token' => (string) Env::get('XENDIT_CALLBACK_TOKEN', ''),
+            'tripay_api_key' => (string) Env::get('TRIPAY_API_KEY', ''),
             'tripay_private_key' => (string) Env::get('TRIPAY_PRIVATE_KEY', ''),
+            'tripay_merchant_code' => (string) Env::get('TRIPAY_MERCHANT_CODE', ''),
+            'tripay_channels' => Env::get('TRIPAY_CHANNELS', 'QRIS,BRIVA,BNIVA,MANDIRIVA,BCAVA'),
             'past_due_grace_days' => 7,
         ],
         'analytics' => [

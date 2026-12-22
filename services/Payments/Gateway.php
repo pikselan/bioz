@@ -63,7 +63,7 @@ abstract class Gateway
 
     protected function webhookUrl(string $name): string
     {
-        return $this->app->absoluteUrl('/webhooks/payments/' . $name);
+        return $this->app->absoluteUrl('/api/v1/webhooks/billing/' . $name);
     }
 
     /** Send a request and decode the JSON answer. */

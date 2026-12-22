@@ -7,6 +7,7 @@ namespace Bioz\Core;
 use Bioz\Models\User;
 use Bioz\Models\UserSession;
 use Bioz\Models\Workspace;
+use Bioz\Services\PlanService;
 
 /**
  * Cookie-session authentication. Every login is also recorded in user_sessions
@@ -133,7 +134,8 @@ final class Auth
         if ($workspace === null) {
             $workspace = $workspaces->firstForMember((int) $user['id']);
         }
-        return $this->workspace = $workspace;
+        // Without team seats, members other than the owner are read-only.
+        return $this->workspace = $workspace === null ? null : $this->app->get(PlanService::class)->applySeatLimit($workspace);
     }
 
     public function switchWorkspace(int $workspaceId): void
@@ -144,7 +146,7 @@ final class Auth
         }
         $this->app->session()->put('workspace_id', $workspaceId);
         $this->app->get(User::class)->updateById((int) $this->id(), ['current_workspace_id' => $workspaceId]);
-        $this->workspace = $workspace;
+        $this->workspace = $this->app->get(PlanService::class)->applySeatLimit($workspace);
     }
 
     /** Set identity for API-key requests (no cookies involved). */
