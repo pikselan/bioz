@@ -1,0 +1,164 @@
+/*
+ * Source stylesheet. The compiled file public/assets/css/app.css is committed
+ * so servers without Node.js can run Bioz. Rebuild with: npm run build
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    [hidden] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
+            disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900;
+    }
+    .btn-primary {
+        @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400;
+    }
+    .btn-secondary {
+        @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100
+            dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+    }
+    .btn-ghost {
+        @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+    .btn-danger {
+        @apply btn border border-rose-300 bg-white text-rose-700 hover:bg-rose-50
+            dark:border-rose-900 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950;
+    }
+    .btn-icon {
+        @apply inline-grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-300 dark:hover:bg-slate-800;
+    }
+    .card {
+        @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+    }
+    .label {
+        @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300;
+    }
+    .input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm
+            placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30
+            dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+    }
+    .hint {
+        @apply mt-1 text-xs text-slate-500 dark:text-slate-400;
+    }
+    .field-error {
+        @apply mt-1 text-sm text-rose-600 dark:text-rose-400;
+    }
+    .link {
+        @apply font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300;
+    }
+    .alert {
+        @apply mb-4 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm;
+    }
+    .alert-success {
+        @apply border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200;
+    }
+    .alert-error {
+        @apply border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200;
+    }
+    .alert-warning {
+        @apply border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200;
+    }
+    .nav-item {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900
+            dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+    .nav-item-active {
+        @apply bg-brand-50 text-brand-700 hover:bg-brand-50 dark:bg-brand-950 dark:text-brand-200 dark:hover:bg-brand-950;
+    }
+    .badge {
+        @apply inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+    .badge-brand {
+        @apply bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-200;
+    }
+    .badge-success {
+        @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200;
+    }
+    .badge-warning {
+        @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+    }
+    .badge-danger {
+        @apply bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200;
+    }
+    .badge-neutral {
+        @apply bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300;
+    }
+
+    /* Public bio pages; --accent comes from the page settings. */
+    .bio-body {
+        @apply relative z-0 min-h-screen bg-slate-50 dark:bg-slate-950;
+    }
+    .bio-bg-plain {
+        @apply bg-white dark:bg-slate-950;
+    }
+    .bio-bg-gradient::before,
+    .bio-bg-dots::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+    .bio-bg-gradient::before {
+        background: linear-gradient(180deg, var(--accent) 0%, transparent 70%);
+        opacity: 0.22;
+    }
+    .bio-bg-dots::before {
+        background-image: radial-gradient(var(--accent) 1.2px, transparent 1.6px);
+        background-size: 18px 18px;
+        opacity: 0.3;
+    }
+    .bio-accent {
+        background-color: var(--accent);
+        color: var(--accent-contrast);
+    }
+    .bio-button {
+        @apply bio-accent bio-shape relative flex min-h-[3.25rem] w-full items-center justify-center px-4 py-3 text-center
+            font-semibold shadow-sm transition hover:-translate-y-0.5 hover:brightness-110
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 dark:focus-visible:ring-white;
+    }
+    .bio-card {
+        @apply bio-shape border border-slate-200 bg-white/95 shadow-sm dark:border-slate-700 dark:bg-slate-900/95;
+    }
+    .bio-announcement {
+        border-color: var(--accent);
+    }
+    .bio-shape {
+        border-radius: 0.875rem;
+    }
+    .bio-thumb {
+        border-radius: 0.625rem;
+    }
+    .bio-shape-pill .bio-shape {
+        border-radius: 1.75rem;
+    }
+    .bio-shape-pill .bio-thumb {
+        border-radius: 9999px;
+    }
+    .bio-shape-square .bio-shape,
+    .bio-shape-square .bio-thumb {
+        border-radius: 0.25rem;
+    }
+
+    .theme-icon-light,
+    .theme-icon-dark,
+    .theme-icon-system {
+        display: none;
+    }
+    html[data-theme-mode='light'] .theme-icon-light,
+    html[data-theme-mode='dark'] .theme-icon-dark,
+    html[data-theme-mode='system'] .theme-icon-system,
+    html:not([data-theme-mode]) .theme-icon-system {
+        display: block;
+    }
+}

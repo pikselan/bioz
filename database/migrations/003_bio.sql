@@ -1,0 +1,73 @@
+-- Bioz migration 003: uploaded media, bio pages and their sortable blocks.
+
+CREATE TABLE media (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    workspace_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    path VARCHAR(190) NOT NULL,
+    mime VARCHAR(50) NOT NULL,
+    width SMALLINT UNSIGNED NOT NULL,
+    height SMALLINT UNSIGNED NOT NULL,
+    size_bytes INT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_media_path (path),
+    KEY idx_media_workspace (workspace_id),
+    CONSTRAINT fk_media_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE bio_pages (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    workspace_id INT UNSIGNED NOT NULL,
+    slug VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    display_name VARCHAR(100) NOT NULL,
+    bio VARCHAR(500) NOT NULL DEFAULT '',
+    avatar_path VARCHAR(190) NULL,
+    theme ENUM('auto', 'light', 'dark') NOT NULL DEFAULT 'auto',
+    accent_color CHAR(7) NOT NULL DEFAULT '#7c3aed',
+    button_style ENUM('rounded', 'pill', 'square') NOT NULL DEFAULT 'rounded',
+    background ENUM('plain', 'gradient', 'dots') NOT NULL DEFAULT 'gradient',
+    is_published TINYINT(1) NOT NULL DEFAULT 1,
+    is_default TINYINT(1) NOT NULL DEFAULT 0,
+    is_verified TINYINT(1) NOT NULL DEFAULT 0,
+    suspended_at DATETIME NULL,
+    suspended_reason VARCHAR(255) NULL,
+    seo_title VARCHAR(120) NULL,
+    seo_description VARCHAR(200) NULL,
+    show_branding TINYINT(1) NOT NULL DEFAULT 1,
+    view_count BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_bio_slug (slug),
+    KEY idx_bio_workspace (workspace_id, deleted_at),
+    CONSTRAINT fk_bio_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE bio_blocks (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    page_id INT UNSIGNED NOT NULL,
+    workspace_id INT UNSIGNED NOT NULL,
+    type ENUM('profile', 'social', 'link', 'product', 'embed', 'announcement', 'divider') NOT NULL,
+    title VARCHAR(190) NOT NULL DEFAULT '',
+    url TEXT NULL,
+    link_id BIGINT UNSIGNED NULL,
+    image_path VARCHAR(190) NULL,
+    price DECIMAL(15, 2) NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'IDR',
+    marketplace VARCHAR(20) NULL,
+    cta_label VARCHAR(40) NULL,
+    data TEXT NULL,
+    position INT UNSIGNED NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    click_count BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_blocks_page (page_id, position),
+    KEY idx_blocks_workspace (workspace_id),
+    KEY idx_blocks_link (link_id),
+    CONSTRAINT fk_blocks_page FOREIGN KEY (page_id) REFERENCES bio_pages (id) ON DELETE CASCADE,
+    CONSTRAINT fk_blocks_link FOREIGN KEY (link_id) REFERENCES links (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

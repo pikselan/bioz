@@ -1,0 +1,22 @@
+# Fallback for shared hosting where the document root cannot point at public/.
+# Preferred setup: set the domain's document root to <project>/public and
+# delete nothing here (this file is then ignored).
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Never expose source, configuration, storage or VCS data.
+    RewriteRule ^(?:\.env|\.git|bin|config|controllers|core|cron|database|deploy|docs|models|resources|services|storage|tests|views|node_modules)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:README\.md|progress\.md|package(?:-lock)?\.json|tailwind\.config\.js)$ - [F,L,NC]
+
+    # "api/..." URLs must still reach the front controller.
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # Without rewriting the application cannot be protected: deny everything.
+    Require all denied
+</IfModule>
