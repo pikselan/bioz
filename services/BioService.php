@@ -21,6 +21,23 @@ final class BioService extends Service
     const BUTTON_STYLES = ['rounded' => 'Membulat', 'pill' => 'Kapsul', 'square' => 'Kotak'];
     const BACKGROUNDS = ['gradient' => 'Gradasi', 'plain' => 'Polos', 'dots' => 'Titik-titik'];
     const MAX_SOCIALS = 12;
+    const IMAGE_TYPES = ['link', 'product', 'recipe'];
+    const MAX_SCHEDULE_ROWS = 14;
+    const MAX_FAQ_ROWS = 10;
+
+    /** Icons offered for link and WhatsApp buttons. */
+    const LINK_ICONS = [
+        'globe' => 'Situs web', 'book-open' => 'Materi / buku', 'graduation-cap' => 'Kelas', 'file-text' => 'Dokumen',
+        'download' => 'Unduh', 'calendar-days' => 'Jadwal', 'video' => 'Video', 'music' => 'Musik', 'mic' => 'Podcast',
+        'gamepad-2' => 'Game', 'utensils' => 'Makanan', 'shopping-bag' => 'Belanja', 'gift' => 'Hadiah',
+        'camera' => 'Foto', 'briefcase' => 'Portofolio', 'code' => 'Kode', 'users' => 'Komunitas',
+        'mail' => 'Email', 'phone' => 'Telepon', 'map-pin' => 'Lokasi', 'heart' => 'Dukungan', 'star' => 'Unggulan',
+    ];
+
+    const TITLE_REQUIRED = [
+        'link' => 'Judul tombol wajib diisi.', 'whatsapp' => 'Teks tombol wajib diisi.', 'product' => 'Nama produk wajib diisi.',
+        'announcement' => 'Judul wajib diisi.', 'recipe' => 'Nama resep wajib diisi.', 'code' => 'Label kode wajib diisi.',
+    ];
 
     /** Profile handles accepted for these platforms, e.g. "@namaku". */
     const HANDLE_URLS = [
@@ -30,6 +47,13 @@ final class BioService extends Service
         'threads' => 'https://www.threads.net/@',
         'youtube' => 'https://www.youtube.com/@',
         'telegram' => 'https://t.me/',
+        'facebook' => 'https://www.facebook.com/',
+        'twitch' => 'https://www.twitch.tv/',
+        'github' => 'https://github.com/',
+        'linkedin' => 'https://www.linkedin.com/in/',
+        'pinterest' => 'https://www.pinterest.com/',
+        'shopee' => 'https://shopee.co.id/',
+        'tokopedia' => 'https://www.tokopedia.com/',
     ];
 
     public function createPage(array $workspace, int $userId, array $input, ?UploadedFile $avatar = null): array
@@ -74,6 +98,156 @@ final class BioService extends Service
         }
         $this->app->get(AuditService::class)->log('bio.created', 'bio_page', $id, ['slug' => $slug], $workspaceId);
         return $this->model(BioPage::class)->find($id);
+    }
+
+    /**
+     * A page pre-filled for one audience (config/personas.php). The sample
+     * blocks start hidden, so nothing half-finished is ever published.
+     */
+    public function createFromTemplate(array $workspace, int $userId, array $input, array $template, ?UploadedFile $avatar = null): array
+    {
+        $input += $template['theme'] + ['is_indexable' => $template['indexable'] ?? true];
+        $page = $this->createPage($workspace, $userId, $input, $avatar);
+        $plan = $this->model(PlanService::class)->effectivePlan((int) $workspace['id']);
+        $limit = $plan['max_blocks_per_page'];
+        $blocks = $this->model(BioBlock::class);
+        foreach (array_values($template['blocks']) as $index => $sample) {
+            if ($limit !== null && $index >= (int) $limit) {
+                break;
+            }
+            $blocks->create($this->sampleBlock($sample, !empty($plan['feature_product_blocks'])) + [
+                'page_id' => (int) $page['id'],
+                'workspace_id' => (int) $workspace['id'],
+                'position' => $index + 1,
+                'is_active' => 0,
+                'created_at' => now_utc(),
+                'updated_at' => now_utc(),
+            ]);
+        }
+        return $page;
+    }
+
+    /** Column values of a template block (also used to render example pages). */
+    public function sampleBlock(array $sample, bool $products = true): array
+    {
+        $type = $sample['type'] === 'product' && !$products ? 'link' : $sample['type'];
+        $meta = ['sample' => true];
+        foreach (['text', 'servings', 'minutes', 'ingredients', 'steps', 'code', 'message', 'icon', 'affiliate', 'items'] as $key) {
+            if (isset($sample[$key])) {
+                $meta[$key] = $sample[$key];
+            }
+        }
+        if (isset($sample['platforms'])) {
+            $meta['items'] = array_map(static function ($platform) {
+                return ['platform' => $platform, 'url' => ''];
+            }, $sample['platforms']);
+        }
+        return [
+            'type' => $type,
+            'title' => $sample['title'] ?? '',
+            'price' => $type === 'product' ? ($sample['price'] ?? null) : null,
+            'cta_label' => $type === 'product' ? ($sample['cta'] ?? null) : null,
+            'data' => json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ];
+    }
+
+    /** View models of a persona's example blocks, for its landing page. */
+    public function exampleItems(array $persona): array
+    {
+        $items = [];
+        foreach ($persona['blocks'] as $index => $sample) {
+            $block = $this->sampleBlock($sample) + [
+                'id' => $index + 1, 'url' => null, 'link_id' => null, 'image_path' => null, 'marketplace' => '', 'is_active' => 0,
+            ];
+            $item = $this->viewItem($block, 'example');
+            if ($item !== null) {
+                $items[] = $item;
+            }
+        }
+        return $items;
+    }
+
+    /**
+     * View model of a block for the public page ("public"), the editor preview
+     * ("preview") and example pages ("example"). Null when nothing should show.
+     * Unedited template blocks stay visible outside the public page, marked
+     * as samples, so a new page does not look empty while being filled in.
+     */
+    public function viewItem(array $block, string $mode): ?array
+    {
+        $data = BioBlock::data($block);
+        $type = $block['type'];
+        $sample = !empty($data['sample']) && ($mode === 'example' || ($mode === 'preview' && !$block['is_active']));
+        $item = [
+            'id' => (int) $block['id'],
+            'type' => $type,
+            'title' => (string) $block['title'],
+            'text' => (string) ($data['text'] ?? ''),
+            'image' => $block['image_path'] ? '/media/' . $block['image_path'] : null,
+            'icon' => isset(self::LINK_ICONS[$data['icon'] ?? '']) ? $data['icon'] : null,
+            'price' => $block['price'] === null ? null : format_idr($block['price']),
+            'marketplace' => (string) $block['marketplace'],
+            'cta' => $block['cta_label'] ?? null,
+            'href' => null,
+            'affiliate' => $type === 'product' && ($data['affiliate'] ?? true),
+            'sample' => $sample,
+        ];
+
+        if (in_array($type, BioBlock::CLICKABLE, true)) {
+            $link = empty($block['link_id']) ? null : $this->model(Link::class)->find((int) $block['link_id']);
+            if ($link !== null && $link['suspended_at'] !== null) {
+                return null;
+            }
+            if ($link !== null && $link['deleted_at'] === null) {
+                $item['affiliate'] = $item['affiliate'] || $link['kind'] === 'affiliate';
+                $item['href'] = $mode === 'public' ? '/' . $link['slug'] . '?b=' . $item['id'] : $link['destination_url'];
+            } elseif (!empty($block['url'])) {
+                $item['href'] = $mode === 'public' ? '/b/' . $item['id'] : $block['url'];
+            }
+            if ($item['href'] === null && !$sample && in_array($type, ['link', 'product', 'whatsapp'], true)) {
+                return null;
+            }
+        }
+
+        switch ($type) {
+            case 'social':
+                $item['socials'] = [];
+                foreach ($data['items'] ?? [] as $index => $social) {
+                    $url = (string) ($social['url'] ?? '');
+                    if ($url === '' && !$sample) {
+                        continue;
+                    }
+                    $direct = $mode !== 'public' || !preg_match('#^https?://#i', $url);
+                    $item['socials'][] = [
+                        'platform' => $social['platform'],
+                        'url' => $url,
+                        'href' => $url === '' ? null : ($direct ? $url : '/b/' . $item['id'] . '?i=' . (int) $index),
+                    ];
+                }
+                return $item['socials'] === [] ? null : $item;
+
+            case 'schedule':
+            case 'faq':
+                $item['rows'] = $data['items'] ?? [];
+                return $item['rows'] === [] ? null : $item;
+
+            case 'recipe':
+                $item['servings'] = (string) ($data['servings'] ?? '');
+                $item['minutes'] = (int) ($data['minutes'] ?? 0);
+                $item['ingredients'] = $data['ingredients'] ?? [];
+                $item['steps'] = $data['steps'] ?? [];
+                return $item;
+
+            case 'code':
+                $item['code'] = (string) ($data['code'] ?? '');
+                return $item['code'] === '' ? null : $item;
+
+            case 'embed':
+                $item['embed_url'] = $data['embed_url'] ?? null;
+                $item['provider'] = $data['provider'] ?? '';
+                return $item['embed_url'] === null && !$sample ? null : $item;
+        }
+        return $item;
     }
 
     public function updatePage(array $workspace, array $page, array $input, ?UploadedFile $avatar = null, int $userId = 0): array
@@ -161,7 +335,7 @@ final class BioService extends Service
         $this->model(PlanService::class)->assertQuota($plan['max_blocks_per_page'], $blocks->countForPage((int) $page['id']), 'blok per halaman');
 
         $data = $this->prepareBlock($workspaceId, $type, $input, null);
-        if ($image !== null && in_array($type, ['link', 'product'], true)) {
+        if ($image !== null && in_array($type, self::IMAGE_TYPES, true)) {
             $data['image_path'] = $this->model(MediaService::class)->store($image, $workspaceId, $userId, 'image');
         }
         $id = $blocks->create($data + [
@@ -181,7 +355,7 @@ final class BioService extends Service
         $data = $this->prepareBlock($workspaceId, $block['type'], $input, $block);
         $media = $this->model(MediaService::class);
         $oldImage = null;
-        if ($image !== null && in_array($block['type'], ['link', 'product'], true)) {
+        if ($image !== null && in_array($block['type'], self::IMAGE_TYPES, true)) {
             $data['image_path'] = $media->store($image, $workspaceId, $userId, 'image');
             $oldImage = $block['image_path'];
         } elseif (!empty($input['remove_image'])) {
@@ -288,6 +462,9 @@ final class BioService extends Service
         if (array_key_exists('is_published', $input)) {
             $data['is_published'] = $this->toBool($input['is_published']);
         }
+        if (array_key_exists('is_indexable', $input)) {
+            $data['is_indexable'] = $this->toBool($input['is_indexable']);
+        }
         if (array_key_exists('show_branding', $input)) {
             $show = $this->toBool($input['show_branding']);
             if (!$show && ($page === null || (int) $page['show_branding'] === 1)) {
@@ -309,6 +486,7 @@ final class BioService extends Service
         $data = ['updated_at' => now_utc()];
         $links = $this->app->get(LinkService::class);
         $old = $block === null ? [] : BioBlock::data($block);
+        $meta = $old;
         $has = static function (string $key) use ($input, $block) {
             return $block === null || array_key_exists($key, $input);
         };
@@ -320,15 +498,13 @@ final class BioService extends Service
             $data['title'] = $this->text($input, 'title', 190, 'Judul');
         }
         $title = $data['title'] ?? ($block['title'] ?? '');
-        if (in_array($type, ['link', 'product', 'announcement'], true) && $title === '') {
-            throw ValidationException::single('title', 'Judul wajib diisi.');
+        if (isset(self::TITLE_REQUIRED[$type]) && $title === '') {
+            throw ValidationException::single('title', self::TITLE_REQUIRED[$type]);
         }
 
-        if (in_array($type, ['link', 'product', 'announcement'], true)) {
-            if ($has('url')) {
-                $url = trim((string) ($input['url'] ?? ''));
-                $data['url'] = $url === '' ? null : $links->checkDestination($url, 'url');
-            }
+        if (in_array($type, ['link', 'product', 'announcement', 'recipe', 'code'], true) && $has('url')) {
+            $url = trim((string) ($input['url'] ?? ''));
+            $data['url'] = $url === '' ? null : $links->checkDestination($url, 'url');
         }
         if (in_array($type, ['link', 'product'], true)) {
             if ($has('link_id')) {
@@ -351,51 +527,211 @@ final class BioService extends Service
             }
         }
 
-        if ($type === 'product') {
-            if ($has('price')) {
-                $price = parse_price($input['price'] ?? '');
-                if ($price === false) {
-                    throw ValidationException::single('price', 'Harga tidak valid. Contoh: 150000 atau 150.000');
+        if (in_array($type, ['link', 'whatsapp'], true) && array_key_exists('icon', $input)) {
+            $icon = (string) $input['icon'];
+            if ($icon !== '' && !isset(self::LINK_ICONS[$icon])) {
+                throw ValidationException::single('icon', 'Ikon tidak dikenal.');
+            }
+            $meta['icon'] = $icon;
+        }
+
+        switch ($type) {
+            case 'product':
+                if ($has('price')) {
+                    $price = parse_price($input['price'] ?? '');
+                    if ($price === false) {
+                        throw ValidationException::single('price', 'Harga tidak valid. Contoh: 150000 atau 150.000');
+                    }
+                    $data['price'] = $price;
                 }
-                $data['price'] = $price;
-            }
-            if ($has('marketplace')) {
-                $marketplace = (string) ($input['marketplace'] ?? '');
-                if ($marketplace !== '' && !isset(Link::MARKETPLACES[$marketplace])) {
-                    throw ValidationException::single('marketplace', 'Marketplace tidak dikenal.');
+                if ($has('marketplace')) {
+                    $marketplace = (string) ($input['marketplace'] ?? '');
+                    if ($marketplace !== '' && !isset(Link::MARKETPLACES[$marketplace])) {
+                        throw ValidationException::single('marketplace', 'Marketplace tidak dikenal.');
+                    }
+                    $url = array_key_exists('url', $data) ? (string) $data['url'] : (string) ($block['url'] ?? '');
+                    $data['marketplace'] = $marketplace !== '' ? $marketplace : LinkService::detectMarketplace($url);
                 }
-                $url = array_key_exists('url', $data) ? (string) $data['url'] : (string) ($block['url'] ?? '');
-                $data['marketplace'] = $marketplace !== '' ? $marketplace : LinkService::detectMarketplace($url);
-            }
-            if ($has('cta_label')) {
-                $label = $this->text($input, 'cta_label', 40, 'Teks tombol');
-                $data['cta_label'] = $label === '' ? null : $label;
-            }
+                if ($has('cta_label')) {
+                    $label = $this->text($input, 'cta_label', 40, 'Teks tombol');
+                    $data['cta_label'] = $label === '' ? null : $label;
+                }
+                // Own products carry no commission note.
+                if ($has('affiliate')) {
+                    $meta['affiliate'] = array_key_exists('affiliate', $input) ? $this->toBool($input['affiliate']) : 1;
+                }
+                break;
+
+            case 'whatsapp':
+                if ($has('phone') || $has('message')) {
+                    $phone = $has('phone') ? trim((string) ($input['phone'] ?? '')) : (string) ($old['phone'] ?? '');
+                    $digits = preg_replace('/[\s\-().]/', '', $phone);
+                    if (!preg_match('/^\+?\d{8,16}$/', $digits)) {
+                        throw ValidationException::single('phone', 'Nomor WhatsApp tidak valid. Contoh: 081234567890');
+                    }
+                    $number = self::internationalNumber($digits);
+                    $message = $has('message') ? $this->text($input, 'message', 300, 'Pesan') : (string) ($old['message'] ?? '');
+                    $meta['phone'] = $number;
+                    $meta['message'] = $message;
+                    $data['url'] = 'https://wa.me/' . $number . ($message === '' ? '' : '?text=' . rawurlencode($message));
+                }
+                if (($data['is_active'] ?? 0) && !isset($data['url']) && empty($block['url'])) {
+                    throw ValidationException::single('phone', 'Isi nomor WhatsApp dulu.');
+                }
+                break;
+
+            case 'profile':
+            case 'announcement':
+                if ($has('text')) {
+                    $meta['text'] = $this->text($input, 'text', 1000, 'Teks');
+                    if ($type === 'profile' && $meta['text'] === '' && $title === '') {
+                        throw ValidationException::single('text', 'Isi judul atau teks.');
+                    }
+                }
+                break;
+
+            case 'social':
+                if ($has('items')) {
+                    $meta['items'] = $this->socialItems((array) ($input['items'] ?? []));
+                } elseif (($data['is_active'] ?? 0) && implode('', array_column($old['items'] ?? [], 'url')) === '') {
+                    throw ValidationException::single('items', 'Isi akun media sosial dulu.');
+                }
+                break;
+
+            case 'schedule':
+                if ($has('items')) {
+                    $meta['items'] = $this->rows($input['items'] ?? [], ['when' => 60, 'what' => 150], self::MAX_SCHEDULE_ROWS, 'jadwal');
+                }
+                if ($has('text')) {
+                    $meta['text'] = $this->text($input, 'text', 300, 'Catatan');
+                }
+                break;
+
+            case 'faq':
+                if ($has('items')) {
+                    $meta['items'] = $this->rows($input['items'] ?? [], ['q' => 200, 'a' => 1000], self::MAX_FAQ_ROWS, 'tanya jawab');
+                }
+                break;
+
+            case 'recipe':
+                if ($has('text')) {
+                    $meta['text'] = $this->text($input, 'text', 500, 'Deskripsi');
+                }
+                if ($has('servings')) {
+                    $meta['servings'] = $this->text($input, 'servings', 30, 'Porsi');
+                }
+                if ($has('minutes')) {
+                    $minutes = trim((string) ($input['minutes'] ?? ''));
+                    if ($minutes !== '' && (!ctype_digit($minutes) || (int) $minutes > 10000)) {
+                        throw ValidationException::single('minutes', 'Lama memasak dalam menit, contoh: 45.');
+                    }
+                    $meta['minutes'] = (int) $minutes;
+                }
+                if ($has('ingredients')) {
+                    $meta['ingredients'] = $this->lines($input, 'ingredients', 40, 150, 'Bahan');
+                }
+                if ($has('steps')) {
+                    $meta['steps'] = $this->lines($input, 'steps', 30, 400, 'Langkah');
+                }
+                break;
+
+            case 'code':
+                if ($has('code')) {
+                    $meta['code'] = $this->text($input, 'code', 60, 'Kode');
+                    if ($meta['code'] === '') {
+                        throw ValidationException::single('code', 'Isi kode atau ID yang ingin dibagikan.');
+                    }
+                }
+                if ($has('text')) {
+                    $meta['text'] = $this->text($input, 'text', 200, 'Catatan');
+                }
+                break;
+
+            case 'embed':
+                if ($has('url') || (($data['is_active'] ?? 0) && empty($old['embed_url']))) {
+                    $url = trim((string) ($input['url'] ?? ($block['url'] ?? '')));
+                    $embed = self::embedFor($url);
+                    if ($embed === null) {
+                        throw ValidationException::single('url', $url === '' ? 'Isi tautan video atau musik dulu.' : 'Tautan YouTube, Vimeo, atau Spotify tidak dikenali.');
+                    }
+                    $data['url'] = $url;
+                    $meta = $embed + $meta;
+                }
+                break;
         }
 
-        if (in_array($type, ['profile', 'announcement'], true) && $has('text')) {
-            $body = $this->text($input, 'text', 1000, 'Teks');
-            if ($type === 'profile' && $body === '' && $title === '') {
-                throw ValidationException::single('text', 'Isi judul atau teks.');
-            }
-            $data['data'] = json_encode(['text' => $body], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // Saving the edit form turns a template sample into the owner's block.
+        if (array_key_exists('title', $input)) {
+            unset($meta['sample']);
         }
-
-        if ($type === 'social' && $has('items')) {
-            $items = $this->socialItems((array) ($input['items'] ?? []));
-            $data['data'] = json_encode(['items' => $items], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (isset($meta['icon']) && $meta['icon'] === '') {
+            unset($meta['icon']);
         }
-
-        if ($type === 'embed' && $has('url')) {
-            $url = trim((string) ($input['url'] ?? ''));
-            $embed = self::embedFor($url);
-            if ($embed === null) {
-                throw ValidationException::single('url', 'Tautan YouTube, Vimeo, atau Spotify tidak dikenali.');
-            }
-            $data['url'] = $url;
-            $data['data'] = json_encode($embed + ['text' => $old['text'] ?? ''], JSON_UNESCAPED_SLASHES);
+        if ($meta !== $old || ($block === null && $meta !== [])) {
+            $data['data'] = $meta === [] ? null : json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
         return $data;
+    }
+
+    /** Indonesian numbers written as 08xx become 628xx. */
+    private static function internationalNumber(string $digits): string
+    {
+        $number = ltrim($digits, '+');
+        return $number[0] === '0' ? '62' . substr($number, 1) : $number;
+    }
+
+    /**
+     * Table-like input (schedule, FAQ): empty rows are skipped, half-filled ones rejected.
+     *
+     * @param mixed $input
+     * @param array $columns name => maximum length
+     */
+    private function rows($input, array $columns, int $max, string $label): array
+    {
+        $rows = [];
+        foreach (is_array($input) ? $input : [] as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $row = [];
+            foreach ($columns as $column => $length) {
+                $row[$column] = $this->text($item, $column, $length, 'Isian ' . $label);
+            }
+            if (implode('', $row) === '') {
+                continue;
+            }
+            if (in_array('', $row, true)) {
+                throw ValidationException::single('items', 'Lengkapi setiap baris ' . $label . '.');
+            }
+            $rows[] = $row;
+        }
+        if ($rows === []) {
+            throw ValidationException::single('items', 'Tambahkan minimal satu baris ' . $label . '.');
+        }
+        if (count($rows) > $max) {
+            throw ValidationException::single('items', 'Maksimal ' . $max . ' baris ' . $label . '.');
+        }
+        return $rows;
+    }
+
+    /** One entry per line; the API may also send a list. */
+    private function lines(array $input, string $key, int $maxLines, int $maxLength, string $label): array
+    {
+        $raw = $input[$key] ?? '';
+        $raw = is_array($raw) ? implode("\n", array_filter($raw, 'is_string')) : (string) $raw;
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $raw) ?: []), 'strlen'));
+        if ($lines === []) {
+            throw ValidationException::single($key, $label . ' wajib diisi.');
+        }
+        if (count($lines) > $maxLines) {
+            throw ValidationException::single($key, $label . ' maksimal ' . $maxLines . ' baris.');
+        }
+        foreach ($lines as $line) {
+            if (mb_strlen($line) > $maxLength) {
+                throw ValidationException::single($key, $label . ': satu baris maksimal ' . $maxLength . ' karakter.');
+            }
+        }
+        return $lines;
     }
 
     /** @return array<int, array{platform: string, url: string}> */
@@ -436,17 +772,12 @@ final class BioService extends Service
             return 'mailto:' . $email;
         }
         if (in_array($platform, ['phone', 'whatsapp'], true) && preg_match('/^\+?\d{8,16}$/', $digits)) {
-            if ($platform === 'phone') {
-                return 'tel:' . $digits;
-            }
-            $number = ltrim($digits, '+');
-            // Indonesian numbers written as 08xx.
-            return 'https://wa.me/' . ($number[0] === '0' ? '62' . substr($number, 1) : $number);
+            return $platform === 'phone' ? 'tel:' . $digits : 'https://wa.me/' . self::internationalNumber($digits);
         }
         if ($platform === 'phone') {
             throw ValidationException::single('items', 'Nomor telepon tidak valid.');
         }
-        if (isset(self::HANDLE_URLS[$platform]) && preg_match('/^@?([A-Za-z0-9._]{2,40})$/', $value, $match) && !preg_match('/\.(com|id|me|net|co)$/i', $value)) {
+        if (isset(self::HANDLE_URLS[$platform]) && preg_match('/^@?([A-Za-z0-9._\-]{2,40})$/', $value, $match) && !preg_match('/\.(com|id|me|net|co)$/i', $value)) {
             return self::HANDLE_URLS[$platform] . $match[1];
         }
         return $this->app->get(LinkService::class)->checkDestination($value, 'items');
@@ -497,6 +828,7 @@ final class BioService extends Service
             'button_style' => $page['button_style'],
             'background' => $page['background'],
             'is_published' => (bool) $page['is_published'],
+            'is_indexable' => (bool) $page['is_indexable'],
             'show_branding' => (bool) $page['show_branding'],
             'seo_title' => $page['seo_title'],
             'seo_description' => $page['seo_description'],
@@ -525,6 +857,15 @@ final class BioService extends Service
             'cta_label' => $block['cta_label'],
             'text' => $data['text'] ?? null,
             'items' => $data['items'] ?? null,
+            'icon' => $data['icon'] ?? null,
+            'affiliate' => $block['type'] === 'product' ? (bool) ($data['affiliate'] ?? true) : null,
+            'code' => $data['code'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'message' => $data['message'] ?? null,
+            'servings' => $data['servings'] ?? null,
+            'minutes' => $data['minutes'] ?? null,
+            'ingredients' => $data['ingredients'] ?? null,
+            'steps' => $data['steps'] ?? null,
             'position' => (int) $block['position'],
             'is_active' => (bool) $block['is_active'],
             'clicks' => (int) $block['click_count'],

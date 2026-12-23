@@ -14,7 +14,9 @@ use Bioz\Models\BlockedDomain;
 use Bioz\Models\Link;
 use Bioz\Models\Workspace;
 use Bioz\Services\AnalyticsService;
+use Bioz\Services\BioService;
 use Bioz\Services\PlanService;
+use Bioz\Services\SeoService;
 
 /**
  * Public bio pages. Never starts a session: visitors get no cookie and the
@@ -48,7 +50,7 @@ final class PublicPageController extends Controller
             throw new HttpException(404, 'Tautan tidak ditemukan.');
         }
 
-        $link = $this->linkFor($block);
+        $link = $block['link_id'] === null ? null : $this->app->get(Link::class)->find((int) $block['link_id']);
         if ($link !== null && $link['suspended_at'] !== null) {
             throw new HttpException(404, 'Tautan tidak ditemukan.');
         }
@@ -60,7 +62,7 @@ final class PublicPageController extends Controller
             $items = BioBlock::data($block)['items'] ?? [];
             $url = $items[(int) $request->query('i')]['url'] ?? '';
         } else {
-            $url = in_array($block['type'], ['link', 'product', 'announcement'], true) ? (string) $block['url'] : '';
+            $url = in_array($block['type'], BioBlock::CLICKABLE, true) ? (string) $block['url'] : '';
         }
         if (!preg_match('#^https?://#i', (string) $url)) {
             throw new HttpException(404, 'Tautan tidak ditemukan.');
@@ -82,24 +84,34 @@ final class PublicPageController extends Controller
         $plan = $this->app->get(PlanService::class)->effectivePlan((int) $page['workspace_id']);
         $affiliate = false;
         $items = [];
-        foreach ($this->app->get(BioBlock::class)->listForPage((int) $page['id'], true) as $block) {
-            $item = $this->presentBlock($block, $preview);
+        $bio = $this->app->get(BioService::class);
+        foreach ($this->app->get(BioBlock::class)->listForPage((int) $page['id'], !$preview) as $block) {
+            // The preview also lists template blocks that are still hidden.
+            if ($preview && !$block['is_active'] && empty(BioBlock::data($block)['sample'])) {
+                continue;
+            }
+            $item = $bio->viewItem($block, $preview ? 'preview' : 'public');
             if ($item === null) {
                 continue;
             }
-            $affiliate = $affiliate || $item['affiliate'];
+            $affiliate = $affiliate || ($item['affiliate'] && !$item['sample']);
             $items[] = $item;
         }
 
-        $domain = $this->app->customDomain();
-        $url = $domain !== null ? 'https://' . $domain['domain'] . '/' . $page['slug'] : absolute_url('/' . $page['slug']);
+        $seo = $this->app->get(SeoService::class);
+        $url = $seo->canonicalFor($page);
         $description = $page['seo_description'] ?: ($page['bio'] !== '' ? str_limit(str_replace("\n", ' ', $page['bio']), 160) : 'Semua tautan ' . $page['display_name'] . ' dalam satu halaman.');
+        $title = $page['seo_title'] ?: $page['display_name'];
+        $image = $page['avatar_path'] ? absolute_url('/media/' . $page['avatar_path']) : null;
+        $indexable = !$preview && $page['is_published'] && $page['is_indexable'];
         $body = $this->app->view()->render('public/bio', [
-            'title' => $page['seo_title'] ?: $page['display_name'],
+            'title' => $title,
             'description' => $description,
             'page' => $page,
             'url' => $url,
-            'image' => $page['avatar_path'] ? absolute_url('/media/' . $page['avatar_path']) : null,
+            'image' => $image,
+            'noindex' => !$indexable,
+            'jsonld' => $indexable ? $seo->bioPage($page, $items, $url, $title, $description, $image) : [],
             'items' => $items,
             'affiliate' => $affiliate,
             'preview' => $preview,
@@ -108,7 +120,7 @@ final class PublicPageController extends Controller
         ], 'bio');
 
         $response = Response::html($body);
-        if ($preview || !$page['is_published']) {
+        if (!$indexable) {
             $response->header('X-Robots-Tag', 'noindex');
         }
         return $response;
@@ -118,68 +130,6 @@ final class PublicPageController extends Controller
     {
         $workspace = $this->app->get(Workspace::class)->find((int) $page['workspace_id']);
         return $workspace !== null && $workspace['status'] === 'active' && $page['suspended_at'] === null;
-    }
-
-    private function linkFor(array $block): ?array
-    {
-        return $block['link_id'] === null ? null : $this->app->get(Link::class)->find((int) $block['link_id']);
-    }
-
-    /** @return array|null view model, or null when the block should not be shown */
-    private function presentBlock(array $block, bool $preview): ?array
-    {
-        $data = BioBlock::data($block);
-        $item = [
-            'id' => (int) $block['id'],
-            'type' => $block['type'],
-            'title' => $block['title'],
-            'text' => (string) ($data['text'] ?? ''),
-            'image' => $block['image_path'] ? '/media/' . $block['image_path'] : null,
-            'price' => $block['price'] === null ? null : format_idr($block['price']),
-            'marketplace' => $block['marketplace'],
-            'cta' => $block['cta_label'],
-            'href' => null,
-            'affiliate' => $block['type'] === 'product',
-        ];
-
-        if (in_array($block['type'], ['link', 'product', 'announcement'], true)) {
-            $link = $this->linkFor($block);
-            if ($link !== null && $link['suspended_at'] !== null) {
-                return null;
-            }
-            if ($link !== null && $link['deleted_at'] === null) {
-                $item['affiliate'] = $item['affiliate'] || $link['kind'] === 'affiliate';
-                $item['href'] = $preview ? $link['destination_url'] : '/' . $link['slug'] . '?b=' . $item['id'];
-            } elseif ($block['url'] !== null) {
-                $item['href'] = $preview ? $block['url'] : '/b/' . $item['id'];
-            }
-            if ($item['href'] === null && $block['type'] !== 'announcement') {
-                return null;
-            }
-        }
-
-        if ($block['type'] === 'social') {
-            $item['socials'] = [];
-            foreach ($data['items'] ?? [] as $index => $social) {
-                $direct = $preview || !preg_match('#^https?://#i', $social['url']);
-                $item['socials'][] = [
-                    'platform' => $social['platform'],
-                    'href' => $direct ? $social['url'] : '/b/' . $item['id'] . '?i=' . (int) $index,
-                ];
-            }
-            if ($item['socials'] === []) {
-                return null;
-            }
-        }
-
-        if ($block['type'] === 'embed') {
-            if (empty($data['embed_url'])) {
-                return null;
-            }
-            $item['embed_url'] = $data['embed_url'];
-            $item['provider'] = $data['provider'] ?? '';
-        }
-        return $item;
     }
 
     private function redirectTo(string $url): Response

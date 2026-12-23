@@ -3,7 +3,7 @@
     <p class="text-sm text-slate-500">
         <?= e(format_number($used)) ?> / <?= e(format_limit($plan['max_links'])) ?> shortlink terpakai
     </p>
-    <?php if ($canEdit): ?><a class="btn-primary ml-auto" href="/dashboard/links/new">+ Buat shortlink</a><?php endif; ?>
+    <?php if ($canEdit): ?><a class="btn-primary ml-auto" href="/dashboard/links/new"><?= icon('plus', 'h-4 w-4') ?> Buat shortlink</a><?php endif; ?>
 </div>
 
 <form method="get" action="/dashboard/links" class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]">
@@ -41,9 +41,10 @@
                 </div>
                 <p class="mt-1 flex items-center gap-2 text-sm">
                     <a class="link truncate" href="<?= e($short) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https?://#', '', $short)) ?></a>
-                    <button type="button" class="btn-ghost px-2 py-0.5 text-xs" data-copy="<?= e($short) ?>">Salin</button>
+                    <button type="button" class="btn-ghost px-2 py-0.5 text-xs" data-copy="<?= e($short) ?>"><?= icon('copy', 'h-3.5 w-3.5') ?> Salin</button>
+                    <button type="button" class="btn-ghost px-2 py-0.5 text-xs" data-share="<?= e($short) ?>" data-share-title="<?= e($link['title'] ?: $link['slug']) ?>" aria-label="QR code <?= e($link['slug']) ?>"><?= icon('qr-code', 'h-3.5 w-3.5') ?> QR</button>
                 </p>
-                <p class="truncate text-xs text-slate-500">→ <?= e($link['destination_url']) ?></p>
+                <p class="flex items-center gap-1 text-xs text-slate-500"><?= icon('arrow-right', 'h-3.5 w-3.5 shrink-0') ?><span class="truncate"><?= e($link['destination_url']) ?></span></p>
             </div>
             <div class="flex items-center gap-2 sm:justify-end">
                 <span class="mr-2 text-sm"><strong><?= e(format_number($link['click_count'])) ?></strong> klik</span>

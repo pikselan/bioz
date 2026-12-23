@@ -17,12 +17,13 @@ final class BioController extends ApiController
 {
     const PAGE_FIELDS = [
         'slug' => 's', 'display_name' => 's', 'bio' => 's', 'theme' => 's', 'accent_color' => 's', 'button_style' => 's',
-        'background' => 's', 'is_published' => 'b', 'show_branding' => 'b', 'seo_title' => 's', 'seo_description' => 's',
+        'background' => 's', 'is_published' => 'b', 'is_indexable' => 'b', 'show_branding' => 'b', 'seo_title' => 's', 'seo_description' => 's',
     ];
 
     const BLOCK_FIELDS = [
         'title' => 's', 'url' => 's', 'link_id' => 'i', 'price' => 'p', 'marketplace' => 's', 'cta_label' => 's',
-        'text' => 's', 'items' => 'a', 'is_active' => 'b',
+        'text' => 's', 'items' => 'a', 'is_active' => 'b', 'icon' => 's', 'affiliate' => 'b', 'phone' => 's', 'message' => 's',
+        'code' => 's', 'servings' => 's', 'minutes' => 'i', 'ingredients' => 'a', 'steps' => 'a',
     ];
 
     private function bio(): BioService

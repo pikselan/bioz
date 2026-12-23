@@ -9,6 +9,7 @@ use Bioz\Controllers\Api\AnalyticsController as ApiAnalyticsController;
 use Bioz\Controllers\Api\BioController as ApiBioController;
 use Bioz\Controllers\Api\BillingWebhookController;
 use Bioz\Controllers\Api\LinkController as ApiLinkController;
+use Bioz\Controllers\AudienceController;
 use Bioz\Controllers\AuthController;
 use Bioz\Controllers\BillingController;
 use Bioz\Controllers\BioController;
@@ -21,6 +22,7 @@ use Bioz\Controllers\MediaController;
 use Bioz\Controllers\PublicPageController;
 use Bioz\Controllers\RedirectController;
 use Bioz\Controllers\ReportController;
+use Bioz\Controllers\SeoController;
 use Bioz\Controllers\SettingsController;
 use Bioz\Controllers\TeamController;
 use Bioz\Core\Router;
@@ -33,6 +35,10 @@ use Bioz\Core\Router;
 return static function (Router $router): void {
     $router->get('/', [HomeController::class, 'index'], ['domain' => true]);
     $router->get('/pricing', [HomeController::class, 'pricing']);
+    $router->get('/untuk', [AudienceController::class, 'index']);
+    $router->get('/untuk/{persona:[a-z0-9-]+}', [AudienceController::class, 'show']);
+    $router->get('/robots.txt', [SeoController::class, 'robots'], ['domain' => true]);
+    $router->get('/sitemap.xml', [SeoController::class, 'sitemap'], ['domain' => true]);
 
     $router->group(['middleware' => ['guest']], static function (Router $router): void {
         $router->get('/login', [AuthController::class, 'showLogin']);

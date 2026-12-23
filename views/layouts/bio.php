@@ -9,21 +9,28 @@ $theme = $page['theme'];
     <meta name="color-scheme" content="<?= $theme === 'auto' ? 'light dark' : e($theme) ?>">
     <title><?= e($title) ?></title>
     <meta name="description" content="<?= e($description) ?>">
+    <?php if ($noindex): ?><meta name="robots" content="noindex"><?php endif; ?>
     <link rel="canonical" href="<?= e($url) ?>">
     <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Bioz">
+    <meta property="og:locale" content="id_ID">
     <meta property="og:title" content="<?= e($title) ?>">
     <meta property="og:description" content="<?= e($description) ?>">
     <meta property="og:url" content="<?= e($url) ?>">
     <?php if ($image !== null): ?><meta property="og:image" content="<?= e($image) ?>"><?php endif; ?>
     <meta name="twitter:card" content="summary">
-    <?php if ($preview || !$page['is_published']): ?><meta name="robots" content="noindex"><?php endif; ?>
+    <meta name="theme-color" content="<?= e($page['accent_color']) ?>">
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
     <script src="<?= e(asset('js/theme.js')) ?>"></script>
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+    <?php foreach ($jsonld as $node): ?>
+        <?= json_ld($node) . "\n" ?>
+    <?php endforeach; ?>
 </head>
 <body class="bio-body bio-bg-<?= e($page['background']) ?> bio-shape-<?= e($page['button_style']) ?> text-slate-800 antialiased dark:text-slate-100"
       style="--accent: <?= e($page['accent_color']) ?>; --accent-contrast: <?= e(contrast_color($page['accent_color'])) ?>">
 <?= $content ?>
+<?= $view->partial('partials/share-dialog') ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </body>
 </html>

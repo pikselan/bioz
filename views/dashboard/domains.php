@@ -26,8 +26,8 @@
         <?php if ($domain['verified_at'] === null): ?>
             <div class="mt-3 overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm dark:bg-slate-800">
                 <p>Tambahkan dua record di pengelola DNS domain Anda:</p>
-                <p class="mt-2 font-mono text-xs">TXT&nbsp;&nbsp;_bioz-verify.<?= e($domain['domain']) ?>&nbsp;&nbsp;→&nbsp;&nbsp;<?= e($domain['verification_token']) ?></p>
-                <p class="mt-1 font-mono text-xs">CNAME&nbsp;&nbsp;<?= e($domain['domain']) ?>&nbsp;&nbsp;→&nbsp;&nbsp;<?= e($appHost) ?></p>
+                <p class="mt-2 font-mono text-xs">TXT&nbsp;&nbsp;_bioz-verify.<?= e($domain['domain']) ?><?= icon('arrow-right', 'mx-2 inline h-3.5 w-3.5 align-text-bottom') ?><?= e($domain['verification_token']) ?></p>
+                <p class="mt-1 font-mono text-xs">CNAME&nbsp;&nbsp;<?= e($domain['domain']) ?><?= icon('arrow-right', 'mx-2 inline h-3.5 w-3.5 align-text-bottom') ?><?= e($appHost) ?></p>
             </div>
             <form method="post" action="/dashboard/domains/<?= (int) $domain['id'] ?>/verify" class="mt-3">
                 <?= csrf_field() ?>

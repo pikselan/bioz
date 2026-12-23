@@ -5,7 +5,7 @@ $canCreate = $canEdit && ($plan['max_bio_pages'] === null || count($pages) < (in
 <div class="flex flex-wrap items-center gap-3">
     <p class="text-sm text-slate-500"><?= count($pages) ?> / <?= e(format_limit($plan['max_bio_pages'])) ?> halaman bio terpakai</p>
     <?php if ($canCreate): ?>
-        <a class="btn-primary ml-auto" href="/dashboard/bio/new">+ Buat halaman</a>
+        <a class="btn-primary ml-auto" href="/dashboard/bio/new"><?= icon('plus', 'h-4 w-4') ?> Buat halaman</a>
     <?php elseif ($canEdit): ?>
         <a class="link ml-auto text-sm" href="/pricing">Upgrade untuk menambah halaman</a>
     <?php endif; ?>
@@ -13,8 +13,10 @@ $canCreate = $canEdit && ($plan['max_bio_pages'] === null || count($pages) < (in
 
 <?php if ($pages === []): ?>
     <div class="card mt-4 p-8 text-center">
-        <p class="font-semibold">Belum ada halaman bio.</p>
-        <p class="mt-1 text-sm text-slate-500">Satu halaman untuk semua link, produk, dan media sosial Anda.</p>
+        <span class="icon-badge mx-auto h-16 w-16"><?= icon('layout-template', 'h-8 w-8') ?></span>
+        <p class="mt-4 font-semibold">Belum ada halaman bio.</p>
+        <p class="mt-1 text-sm text-slate-500">Satu halaman untuk materi, karya, jualan, dan media sosial Anda.</p>
+        <?php if ($canCreate): ?><a class="btn-primary mt-4" href="/dashboard/bio/new">Pilih template</a><?php endif; ?>
     </div>
 <?php endif; ?>
 
@@ -45,7 +47,8 @@ $canCreate = $canEdit && ($plan['max_bio_pages'] === null || count($pages) < (in
             </div>
             <div class="mt-auto flex gap-2">
                 <a class="btn-primary flex-1" href="/dashboard/bio/<?= (int) $item['id'] ?>"><?= $canEdit ? 'Edit' : 'Lihat' ?></a>
-                <button type="button" class="btn-secondary" data-copy="<?= e($url) ?>">Salin link</button>
+                <button type="button" class="btn-secondary" data-copy="<?= e($url) ?>"><?= icon('copy', 'h-4 w-4') ?> Salin</button>
+                <button type="button" class="btn-secondary" data-share="<?= e($url) ?>" data-share-title="<?= e($item['display_name']) ?>" aria-label="Bagikan dan QR code <?= e($item['display_name']) ?>"><?= icon('qr-code', 'h-4 w-4') ?></button>
             </div>
         </article>
     <?php endforeach; ?>

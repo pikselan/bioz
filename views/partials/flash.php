@@ -11,7 +11,7 @@ $devLink = $session->getFlash('dev_link');
     <?php if (is_string($message) && $message !== ''): ?>
         <div class="alert alert-<?= e($type) ?>" role="<?= $type === 'error' ? 'alert' : 'status' ?>">
             <span><?= e($message) ?></span>
-            <button type="button" class="ml-auto opacity-60 hover:opacity-100" data-dismiss aria-label="Tutup">&times;</button>
+            <button type="button" class="ml-auto opacity-60 hover:opacity-100" data-dismiss aria-label="Tutup"><?= icon('x', 'h-4 w-4') ?></button>
         </div>
     <?php endif; ?>
 <?php endforeach; ?>

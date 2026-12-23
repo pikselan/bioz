@@ -1,6 +1,6 @@
 # Bioz
 
-SaaS shortlink, link afiliasi, dan halaman bio untuk **bioz.my.id**. PHP native (7.3+), MariaDB/MySQL, tanpa framework, tanpa Composer, dan tanpa Docker.
+SaaS shortlink, link afiliasi, dan halaman bio untuk **bioz.my.id**, untuk siapa pun yang punya sesuatu untuk dibagikan: kreator, penjual, dosen, mahasiswa, guru, pelajar, sampai UMKM dan komunitas. PHP native (7.3+), MariaDB/MySQL, tanpa framework, tanpa Composer, dan tanpa Docker.
 
 - REST API: [`docs/API.md`](docs/API.md)
 - Status pengerjaan dan hal yang belum diuji: [`progress.md`](progress.md)
@@ -8,12 +8,27 @@ SaaS shortlink, link afiliasi, dan halaman bio untuk **bioz.my.id**. PHP native 
 ## Fitur
 
 - **Shortlink & afiliasi:** alias kustom, redirect 302/301, kedaluwarsa, password, routing negara/perangkat/OS, UTM dan sub-ID, halaman disclosure, badge marketplace.
-- **Halaman bio:** blok link, produk, media sosial, teks, pengumuman, video/musik, pemisah; urut seret; tema terang/gelap; gambar dikompres otomatis.
+- **Halaman bio:** 12 jenis blok (tombol link berikon, WhatsApp, produk/jasa, media sosial, jadwal, tanya jawab, resep, kode/ID dengan tombol salin, judul & teks, video/musik, pengumuman, pemisah); urut seret; tema terang/gelap; gambar dikompres otomatis.
+- **Template per peran:** pilih peran saat mendaftar atau membuat halaman, lalu isi blok contohnya (contoh tersembunyi dari publik sampai diisi).
+- **Bagikan & QR:** salin link, unduh QR SVG/PNG. QR dibuat di browser, tanpa layanan luar.
 - **Analitik:** klik dan kunjungan harian, sumber, perangkat, negara, CTR per blok, ekspor CSV/XLSX. Alamat IP pengunjung tidak disimpan.
 - **Billing prabayar:** transfer manual, Midtrans, Xendit, Tripay, masa coba dan masa tenggang.
 - **Tim & domain kustom:** peran owner/admin/editor/viewer; domain sendiri dengan verifikasi DNS.
 - **Developer:** REST API dengan scope dan rate limit, webhook bertanda tangan.
 - **Panel super admin:** pengguna, pembayaran, paket dan harga, laporan penyalahgunaan, domain diblokir, pengaturan, log audit.
+
+## Halaman "Untuk siapa"
+
+`/untuk` dan `/untuk/<peran>` adalah halaman pengenalan per peran, masing-masing dengan contoh tampilan, fitur yang relevan, tanya jawab, dan tombol daftar yang membawa templatenya: afiliator, produk digital, influencer & kreator, gaming, kuliner, dosen, mahasiswa, guru, murid & pelajar, tutor, UMKM/toko/jasa, komunitas & acara. Isinya ada di [`config/personas.php`](config/personas.php); menambah peran cukup menambah satu entri di sana (ikon dari `core/Icons.php`).
+
+## SEO
+
+- `robots.txt` dan `sitemap.xml` dibuat otomatis, termasuk di domain kustom. Sitemap berisi halaman pemasaran dan halaman bio yang terbit, boleh diindeks, dan punya minimal satu blok aktif.
+- URL kanonik, Open Graph (gambar `public/assets/img/og.jpg`), dan data terstruktur schema.org: `Organization`, `WebSite`, `WebApplication`, `BreadcrumbList`, `FAQPage`, `ProfilePage`, dan `Recipe`.
+- Pemilik halaman bisa mengatur judul dan deskripsi, atau melarang mesin pencari mengindeks. Template murid & pelajar mematikan pengindeksan secara bawaan.
+- `APP_URL` menentukan alamat kanonik. Bila kosong di produksi, dipakai `https://bioz.my.id`.
+
+Setelah tayang, daftarkan `https://bioz.my.id/sitemap.xml` di Google Search Console.
 
 ## Paket bawaan
 
@@ -106,7 +121,7 @@ Cron mengirim ulang webhook, mengakhiri langganan dan invoice yang lewat waktu, 
 
 ### 6. Memperbarui
 
-Cadangkan database, unggah kode baru, lalu `php bin/migrate.php`.
+Cadangkan database, unggah kode baru, lalu `php bin/migrate.php` (tanpa SSH: jalankan isi file `database/migrations/` yang baru lewat phpMyAdmin).
 
 ## Email
 
@@ -161,7 +176,7 @@ Simpan juga salinan `.env`.
 
 ```
 bin/         migrate.php, build-schema.php, make-admin.php (CLI)
-config/      config.php (dari .env), routes.php, reserved_slugs.php
+config/      config.php (dari .env), routes.php, reserved_slugs.php, personas.php
 controllers/ HTTP controller; Api/ untuk REST dan callback pembayaran
 core/        kernel, router, database, sesi, CSRF, rate limiter, mailer, view
 cron/        cleanup.php
@@ -186,6 +201,12 @@ php tests/run.php ApiTest   # sebagian saja
 ```
 
 `database/schema.sql` dibuat dari migrasi: setelah menambah migrasi jalankan `php bin/build-schema.php`.
+
+## Aset pihak ketiga
+
+- Ikon antarmuka: [Lucide](https://lucide.dev) (ISC), disalin ke `core/Icons.php`.
+- Pembuat QR: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) oleh Kazuhiko Arase (MIT), di `public/assets/js/vendor/qrcode.js`.
+- Logo media sosial: [Simple Icons](https://simpleicons.org) (CC0) di `core/SocialIcons.php`.
 
 ## Membangun ulang CSS
 

@@ -304,8 +304,9 @@ final class BioTest extends TestCase
         $response = $visitor->get('/', $this->headers());
         $this->assertStatus(200, $response);
         $this->assertContains('Toko Ani', $response->body());
-        $this->assertContains('<link rel="canonical" href="https://toko.example/tokoani">', $response->body());
-        $this->assertStatus(200, $visitor->get('/tokoani', $this->headers()));
+        // The default page is the root of the domain, so that is its canonical address.
+        $this->assertContains('<link rel="canonical" href="https://toko.example/">', $response->body());
+        $this->assertContains('<link rel="canonical" href="https://toko.example/">', $visitor->get('/tokoani', $this->headers())->body());
         $this->assertRedirect('https://bioz.test/dashboard', $visitor->get('/dashboard'));
 
         $other = $this->loggedIn('budi@example.com');

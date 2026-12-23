@@ -11,6 +11,7 @@ module.exports = {
         'alert-success', 'alert-error', 'alert-warning',
         'badge-brand', 'badge-success', 'badge-warning', 'badge-danger', 'badge-neutral',
         'bio-bg-plain', 'bio-bg-gradient', 'bio-bg-dots', 'bio-shape-rounded', 'bio-shape-pill', 'bio-shape-square',
+        'mock-bg-plain', 'mock-bg-gradient', 'mock-bg-dots',
     ],
     theme: {
         extend: {

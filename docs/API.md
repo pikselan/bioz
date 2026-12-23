@@ -184,21 +184,32 @@ Gambar (avatar dan gambar blok) hanya bisa diunggah dari dashboard.
 
 ### Field halaman
 
-`slug`, `display_name` (maks. 100), `bio` (maks. 500), `theme` (`auto`, `light`, `dark`), `accent_color` (`#rrggbb`), `button_style` (`rounded`, `pill`, `square`), `background` (`gradient`, `plain`, `dots`), `is_published`, `show_branding` (mematikannya perlu paket Starter ke atas), `seo_title`, `seo_description`.
+`slug`, `display_name` (maks. 100), `bio` (maks. 500), `theme` (`auto`, `light`, `dark`), `accent_color` (`#rrggbb`), `button_style` (`rounded`, `pill`, `square`), `background` (`gradient`, `plain`, `dots`), `is_published`, `is_indexable` (boleh tampil di mesin pencari; default `true`), `show_branding` (mematikannya perlu paket Starter ke atas), `seo_title`, `seo_description`.
+
+Template peran (dosen, kuliner, gaming, dan lainnya) hanya tersedia di dashboard.
 
 ### Blok
 
 | `type` | Field |
 |---|---|
-| `link` | `title` (wajib), `url` atau `link_id` (salah satu wajib) |
-| `product` | seperti `link`, plus `price`, `marketplace`, `cta_label`. Paket Starter ke atas |
+| `link` | `title` (wajib), `url` atau `link_id` (salah satu wajib), `icon` |
+| `whatsapp` | `title` (wajib), `phone` (wajib; `0812…` otomatis menjadi `62812…`), `message` (pesan awal, maks. 300), `icon` |
+| `product` | `title` (wajib), `url` atau `link_id`, `price`, `marketplace`, `cta_label`, `affiliate` (default `true`; `false` untuk produk sendiri, tanpa catatan afiliasi). Paket Starter ke atas |
 | `social` | `items`: `[{"platform": "instagram", "url": "@namaku"}]`, maks. 12 |
+| `schedule` | `items`: `[{"when": "Senin 19.00", "what": "Les Matematika"}]` (maks. 14 baris), `title`, `text` (catatan) |
+| `faq` | `items`: `[{"q": "Bisa online?", "a": "Bisa."}]` (maks. 10), `title` |
+| `recipe` | `title` (wajib), `ingredients` dan `steps` (wajib; array teks atau satu teks dengan satu butir per baris; maks. 40 bahan, 30 langkah), `servings`, `minutes`, `text`, `url` |
+| `code` | `title` (wajib, mis. "Kode voucher"), `code` (wajib, maks. 60), `text`, `url` |
 | `profile` | `title` dan/atau `text` |
 | `announcement` | `title` (wajib), `text`, `url` |
 | `embed` | `url` YouTube, Vimeo, atau Spotify; `title` |
 | `divider` | `title` (opsional) |
 
-Semua jenis menerima `is_active`. Platform `items`: `instagram`, `tiktok`, `youtube`, `x`, `facebook`, `whatsapp`, `telegram`, `threads`, `linkedin`, `github`, `shopee`, `tokopedia`, `spotify`, `discord`, `twitch`, `pinterest`, `website`, `email`, `phone`.
+Semua jenis menerima `is_active`. Pada `PATCH`, field yang tidak dikirim tidak berubah. Jumlah blok per halaman dibatasi paket.
+
+Platform `items` pada `social`: `instagram`, `tiktok`, `youtube`, `x`, `facebook`, `whatsapp`, `telegram`, `threads`, `linkedin`, `github`, `shopee`, `tokopedia`, `spotify`, `discord`, `twitch`, `pinterest`, `website`, `email`, `phone`. Kolom `url` menerima URL lengkap; username (`@namaku`) diterima untuk `instagram`, `tiktok`, `youtube`, `x`, `threads`, `telegram`, `facebook`, `twitch`, `github`, `linkedin`, `pinterest`, `shopee`, dan `tokopedia`; nomor untuk `whatsapp` dan `phone`; alamat untuk `email`.
+
+Nilai `icon`: `globe`, `book-open`, `graduation-cap`, `file-text`, `download`, `calendar-days`, `video`, `music`, `mic`, `gamepad-2`, `utensils`, `shopping-bag`, `gift`, `camera`, `briefcase`, `code`, `users`, `mail`, `phone`, `map-pin`, `heart`, `star`. String kosong menghapus ikon.
 
 ```bash
 curl -X POST https://bioz.my.id/api/v1/bio-pages/3/blocks \

@@ -158,6 +158,126 @@
         border-radius: 0.25rem;
     }
 
+    /* Marketing pages and dashboard decoration. */
+    .icon-badge {
+        @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-white shadow-sm;
+    }
+    .icon-badge-soft {
+        @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300;
+    }
+    .section-title {
+        @apply text-center text-2xl font-black tracking-tight sm:text-3xl;
+    }
+    .section-subtitle {
+        @apply mx-auto mt-2 max-w-2xl text-center text-slate-600 dark:text-slate-400;
+    }
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm
+            transition hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:text-brand-300;
+    }
+    .chip > svg {
+        @apply text-brand-500;
+    }
+    .hero-bg,
+    .cta-band {
+        background-position: center;
+        background-size: cover;
+    }
+    .float-chip {
+        @apply pointer-events-none absolute z-10 hidden items-center gap-2 rounded-full border border-slate-200 bg-white/95 py-1.5 pl-1.5 pr-3
+            text-xs font-bold shadow-lg sm:flex dark:border-slate-700 dark:bg-slate-900/95;
+    }
+    .phone {
+        @apply relative mx-auto w-[290px] max-w-full overflow-hidden rounded-[2.75rem] border-[10px] border-slate-900 bg-white shadow-2xl
+            dark:border-slate-700 dark:bg-slate-950;
+    }
+    .phone-screen {
+        @apply pointer-events-none relative h-[560px] select-none overflow-hidden text-left text-sm text-slate-800 dark:text-slate-100;
+    }
+    .phone-screen::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 4.5rem;
+        background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.96));
+    }
+    .dark .phone-screen::after {
+        background: linear-gradient(rgb(2 6 23 / 0), rgb(2 6 23 / 0.96));
+    }
+    .phone-url {
+        @apply absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit items-center gap-1 rounded-full bg-slate-900/85 px-3 py-1 font-mono text-[11px] text-white;
+    }
+    .mock-bg-plain {
+        @apply bg-white dark:bg-slate-950;
+    }
+    .mock-bg-gradient::before,
+    .mock-bg-dots::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+    .mock-bg-gradient::before {
+        background: linear-gradient(180deg, var(--accent) 0%, transparent 70%);
+        opacity: 0.22;
+    }
+    .mock-bg-dots::before {
+        background-image: radial-gradient(var(--accent) 1.2px, transparent 1.6px);
+        background-size: 18px 18px;
+        opacity: 0.3;
+    }
+
+    /* Bio blocks: schedule, FAQ, recipe, code and unedited template blocks. */
+    .bio-chip {
+        @apply bio-accent grid h-8 w-8 shrink-0 place-items-center rounded-lg;
+    }
+    .bio-heading {
+        @apply flex items-center gap-2 font-bold;
+    }
+    .bio-row {
+        @apply flex items-start gap-3 rounded-r-lg bg-slate-100/80 py-2 pl-3 pr-2 dark:bg-slate-800/70;
+        border-left: 3px solid var(--accent);
+    }
+    .bio-when {
+        @apply w-24 shrink-0 text-xs font-bold leading-5;
+    }
+    .bio-step {
+        @apply bio-accent grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold;
+    }
+    .bio-check {
+        @apply h-4 w-4 shrink-0;
+        accent-color: var(--accent);
+    }
+    .bio-check:checked + span {
+        @apply line-through opacity-60;
+    }
+    .bio-outline {
+        border: 2px solid var(--accent);
+    }
+    .bio-sample {
+        @apply relative rounded-2xl border-2 border-dashed border-brand-300 p-1.5 pt-6 opacity-70 dark:border-brand-700;
+    }
+    .bio-sample-label {
+        @apply absolute left-2 top-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 dark:text-brand-300;
+    }
+
+    /* Share dialog with QR code (built by app.js). */
+    .share-dialog {
+        @apply w-[min(92vw,22rem)] rounded-2xl border border-slate-200 bg-white p-0 text-center text-slate-800 shadow-2xl
+            backdrop:bg-slate-950/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+    }
+
+    /* Choice tiles (template and icon pickers) and block buttons. */
+    .option-tile {
+        @apply flex h-full cursor-pointer flex-col items-center gap-2 rounded-xl border border-slate-200 p-3 text-center text-xs font-semibold transition
+            hover:border-brand-300 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:ring-2 peer-checked:ring-brand-500/40
+            peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 dark:border-slate-700 dark:peer-checked:bg-brand-950;
+    }
+    .block-tile {
+        @apply flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 p-3 text-center text-xs font-semibold transition
+            hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500
+            dark:border-slate-700 dark:hover:bg-brand-950;
+    }
+
     .theme-icon-light,
     .theme-icon-dark,
     .theme-icon-system {

@@ -7,6 +7,7 @@ namespace Bioz\Services;
 use Bioz\Core\Database;
 use Bioz\Core\ValidationException;
 use Bioz\Core\Validator;
+use Bioz\Models\Persona;
 use Bioz\Models\Plan;
 use Bioz\Models\Subscription;
 use Bioz\Models\User;
@@ -66,12 +67,15 @@ final class AccountService extends Service
         }
 
         try {
-            $userId = $this->db()->transaction(function () use ($users, $valid, $email, $verified, $role) {
+            // Optional audience picked at sign-up; only used to suggest a template.
+            $persona = Persona::find(is_string($data['persona'] ?? null) ? $data['persona'] : '');
+            $userId = $this->db()->transaction(function () use ($users, $valid, $email, $verified, $role, $persona) {
                 $userId = $users->create([
                     'name' => $valid['name'],
                     'email' => $email,
                     'password_hash' => $this->hashPassword($valid['password']),
                     'role' => $role,
+                    'persona' => $persona === null ? null : $persona['key'],
                     'email_verified_at' => $verified ? now_utc() : null,
                     'created_at' => now_utc(),
                     'updated_at' => now_utc(),

@@ -111,6 +111,7 @@ if ($app->auth()->isSuperAdmin()) {
         </main>
     </div>
 </div>
+<?= $view->partial('partials/share-dialog') ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 <?php foreach ($scripts ?? [] as $script): ?>
     <script src="<?= e(asset('js/' . $script)) ?>" defer></script>

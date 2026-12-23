@@ -48,9 +48,9 @@ $meters = [
             <p class="mt-1 text-sm text-slate-500"><?= e($item['description']) ?></p>
             <p class="mt-3"><span class="text-2xl font-black"><?= e(format_idr($item['price_monthly'])) ?></span><span class="text-slate-500">/bulan</span></p>
             <ul class="mt-3 flex-1 space-y-1 text-sm">
-                <li>✓ <?= $item['max_links'] === null ? 'Shortlink tanpa batas' : e(format_limit($item['max_links'])) . ' shortlink' ?></li>
-                <li>✓ <?= $item['max_bio_pages'] === null ? 'Halaman bio tanpa batas' : e(format_limit($item['max_bio_pages'])) . ' halaman bio' ?></li>
-                <li>✓ Analitik <?= (int) $item['analytics_days'] ?> hari</li>
+                <li class="flex gap-2"><?= icon('check', 'mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400') ?><span><?= $item['max_links'] === null ? 'Shortlink tanpa batas' : e(format_limit($item['max_links'])) . ' shortlink' ?></span></li>
+                <li class="flex gap-2"><?= icon('check', 'mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400') ?><span><?= $item['max_bio_pages'] === null ? 'Halaman bio tanpa batas' : e(format_limit($item['max_bio_pages'])) . ' halaman bio' ?></span></li>
+                <li class="flex gap-2"><?= icon('check', 'mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400') ?><span>Analitik <?= (int) $item['analytics_days'] ?> hari</span></li>
             </ul>
             <?php if ($offer['blocker'] !== null): ?>
                 <p class="mt-4 text-sm text-slate-500"><?= e($offer['blocker']) ?></p>

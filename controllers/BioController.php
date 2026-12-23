@@ -10,6 +10,7 @@ use Bioz\Core\Response;
 use Bioz\Models\BioBlock;
 use Bioz\Models\BioPage;
 use Bioz\Models\Link;
+use Bioz\Models\Persona;
 use Bioz\Services\BioService;
 use Bioz\Services\PlanService;
 
@@ -61,7 +62,13 @@ final class BioController extends Controller
     public function create(Request $request): Response
     {
         $this->authorizeEdit();
-        return $this->view('bio/create', ['title' => 'Buat halaman bio', 'section' => 'bio']);
+        $selected = $request->query('template', (string) ($this->user()['persona'] ?? ''));
+        return $this->view('bio/create', [
+            'title' => 'Buat halaman bio',
+            'section' => 'bio',
+            'personas' => Persona::all(),
+            'selected' => Persona::find($selected) === null ? '' : $selected,
+        ]);
     }
 
     public function store(Request $request): Response
@@ -73,8 +80,15 @@ final class BioController extends Controller
             'display_name' => $request->input('display_name'),
             'bio' => $request->input('bio'),
         ];
-        $page = $this->bio()->createPage($this->workspace(), (int) $this->user()['id'], $input, $request->file('avatar'));
-        return $this->redirect($this->editor($page), 'success', 'Halaman bio dibuat. Tambahkan blok pertama Anda.');
+        $template = Persona::find($request->input('template'));
+        $userId = (int) $this->user()['id'];
+        if ($template === null) {
+            $page = $this->bio()->createPage($this->workspace(), $userId, $input, $request->file('avatar'));
+            return $this->redirect($this->editor($page), 'success', 'Halaman bio dibuat. Tambahkan blok pertama Anda.');
+        }
+        $page = $this->bio()->createFromTemplate($this->workspace(), $userId, $input, $template, $request->file('avatar'));
+        return $this->redirect($this->editor($page), 'success', 'Halaman dibuat dari template ' . $template['label']
+            . '. Isi blok contoh, lalu simpan untuk menampilkannya.');
     }
 
     public function edit(Request $request, string $id): Response
@@ -101,6 +115,7 @@ final class BioController extends Controller
             }
         }
         $input['is_published'] = $request->boolean('is_published');
+        $input['is_indexable'] = $request->boolean('is_indexable');
         $input['remove_avatar'] = $request->boolean('remove_avatar');
         // The checkbox is disabled (and therefore not sent) without the feature.
         if ($this->plan()['feature_remove_branding']) {
@@ -174,6 +189,11 @@ final class BioController extends Controller
         $this->authorizeEdit();
         $page = $this->findPage($id);
         $block = $this->findBlock($page, $blockId);
+        // Never publish example content by accident: review it in the form first.
+        if (!$block['is_active'] && !empty(BioBlock::data($block)['sample'])) {
+            return $this->redirect($this->editor($page) . '/blocks/' . (int) $block['id'] . '/edit', 'warning',
+                'Ini blok contoh. Ganti isinya, lalu simpan untuk menampilkannya.');
+        }
         $this->bio()->updateBlock($this->workspace(), $page, $block, ['is_active' => !$block['is_active']]);
         return $this->redirect($this->editor($page) . '#blocks', 'success', $block['is_active'] ? 'Blok disembunyikan.' : 'Blok ditampilkan.');
     }
@@ -212,7 +232,9 @@ final class BioController extends Controller
     private function blockInput(Request $request): array
     {
         $input = [];
-        foreach (['title', 'url', 'link_id', 'price', 'marketplace', 'cta_label', 'text'] as $field) {
+        $fields = ['title', 'url', 'link_id', 'price', 'marketplace', 'cta_label', 'text', 'icon', 'affiliate',
+            'phone', 'message', 'code', 'servings', 'minutes', 'ingredients', 'steps'];
+        foreach ($fields as $field) {
             if ($request->has($field)) {
                 $input[$field] = $request->input($field);
             }

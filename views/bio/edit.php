@@ -1,4 +1,7 @@
 <?php
+
+use Bioz\Models\BioBlock;
+
 $id = (int) $page['id'];
 $base = '/dashboard/bio/' . $id;
 $url = absolute_url('/' . $page['slug']);
@@ -8,16 +11,18 @@ $value = static function (string $key) use ($page) {
 };
 $resubmitted = old('display_name', null) !== null;
 $published = $resubmitted ? old('is_published', '') === '1' : (bool) $page['is_published'];
+$indexable = $resubmitted ? old('is_indexable', '') === '1' : (bool) $page['is_indexable'];
 $branding = $resubmitted && $plan['feature_remove_branding'] ? old('show_branding', '') === '1' : (bool) $page['show_branding'];
 $maxBlocks = $plan['max_blocks_per_page'];
 $full = $maxBlocks !== null && count($blocks) >= (int) $maxBlocks;
 ?>
 <div class="flex flex-wrap items-center gap-2">
     <a class="link truncate" href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https?://#', '', $url)) ?></a>
-    <button type="button" class="btn-ghost px-2 py-1 text-xs" data-copy="<?= e($url) ?>">Salin</button>
+    <button type="button" class="btn-ghost px-2 py-1 text-xs" data-copy="<?= e($url) ?>"><?= icon('copy', 'h-4 w-4') ?> Salin</button>
+    <button type="button" class="btn-ghost px-2 py-1 text-xs" data-share="<?= e($url) ?>" data-share-title="<?= e($page['display_name']) ?>"><?= icon('qr-code', 'h-4 w-4') ?> Bagikan &amp; QR</button>
     <?php if (!$page['is_published']): ?><span class="badge badge-neutral">Draf</span><?php endif; ?>
     <?php if ($page['suspended_at'] !== null): ?><span class="badge badge-danger">Ditangguhkan</span><?php endif; ?>
-    <a class="btn-secondary ml-auto py-1 text-xs lg:hidden" href="<?= $base ?>/preview" target="_blank" rel="noopener">Pratinjau</a>
+    <a class="btn-secondary ml-auto py-1 text-xs lg:hidden" href="<?= $base ?>/preview" target="_blank" rel="noopener"><?= icon('eye', 'h-4 w-4') ?> Pratinjau</a>
 </div>
 
 <div class="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -33,13 +38,14 @@ $full = $maxBlocks !== null && count($blocks) >= (int) $maxBlocks;
                 <?php if ($full): ?>
                     <p class="hint mt-3">Batas blok per halaman tercapai. <a class="link" href="/pricing">Upgrade paket</a> untuk menambah.</p>
                 <?php else: ?>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <?php foreach (\Bioz\Models\BioBlock::TYPES as $type => $label): ?>
-                            <?php if ($type === 'product' && !$plan['feature_product_blocks']): ?>
-                                <a class="btn-secondary py-1 text-xs opacity-60" href="/pricing" title="Tersedia mulai paket Starter">+ <?= e($label) ?> 🔒</a>
-                            <?php else: ?>
-                                <a class="btn-secondary py-1 text-xs" href="<?= $base ?>/blocks/new?type=<?= e($type) ?>">+ <?= e($label) ?></a>
-                            <?php endif; ?>
+                    <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Tambah blok</p>
+                    <div class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                        <?php foreach (BioBlock::TYPES as $type => $label): ?>
+                            <?php $locked = $type === 'product' && !$plan['feature_product_blocks']; ?>
+                            <a class="block-tile<?= $locked ? ' opacity-60' : '' ?>" href="<?= $locked ? '/pricing' : $base . '/blocks/new?type=' . e($type) ?>"<?= $locked ? ' title="Tersedia mulai paket Starter"' : '' ?>>
+                                <span class="icon-badge-soft h-9 w-9"><?= icon($locked ? 'lock' : BioBlock::ICONS[$type], 'h-5 w-5') ?></span>
+                                <?= e($label) ?>
+                            </a>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -49,43 +55,43 @@ $full = $maxBlocks !== null && count($blocks) >= (int) $maxBlocks;
                 <p class="mt-4 rounded-lg bg-slate-100 p-4 text-center text-sm text-slate-500 dark:bg-slate-800">Belum ada blok.</p>
             <?php endif; ?>
             <ul class="mt-4 space-y-2" data-sortable="<?= $base ?>/reorder" data-token="<?= $canEdit ? e($app->csrf()->token()) : '' ?>">
-                <?php foreach ($blocks as $index => $block): $data = \Bioz\Models\BioBlock::data($block); $blockUrl = $base . '/blocks/' . (int) $block['id']; ?>
+                <?php foreach ($blocks as $index => $block): $data = BioBlock::data($block); $blockUrl = $base . '/blocks/' . (int) $block['id']; ?>
                     <li class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" data-block-id="<?= (int) $block['id'] ?>">
                         <?php if ($canEdit): ?>
-                            <span class="cursor-grab touch-none select-none px-1 text-slate-400" data-drag-handle title="Geser untuk mengurutkan" aria-hidden="true">⠿</span>
+                            <span class="cursor-grab touch-none select-none text-slate-400" data-drag-handle title="Geser untuk mengurutkan" aria-hidden="true"><?= icon('grip-vertical', 'h-5 w-5') ?></span>
                         <?php endif; ?>
                         <?php if ($block['image_path']): ?>
                             <img class="h-10 w-10 shrink-0 rounded-lg object-cover" src="/media/<?= e($block['image_path']) ?>" alt="">
+                        <?php else: ?>
+                            <span class="icon-badge-soft h-10 w-10"><?= icon(BioBlock::ICONS[$block['type']], 'h-5 w-5') ?></span>
                         <?php endif; ?>
                         <div class="min-w-0 flex-1 <?= $block['is_active'] ? '' : 'opacity-50' ?>">
                             <p class="truncate text-sm font-semibold">
-                                <?= e($block['title'] ?: ($data['text'] ?? '') ?: \Bioz\Models\BioBlock::TYPES[$block['type']]) ?>
+                                <?= e($block['title'] ?: ($data['text'] ?? '') ?: ($data['code'] ?? '') ?: BioBlock::TYPES[$block['type']]) ?>
                             </p>
                             <p class="truncate text-xs text-slate-500">
-                                <?= e(\Bioz\Models\BioBlock::TYPES[$block['type']]) ?>
+                                <?php if (!empty($data['sample']) && !$block['is_active']): ?><span class="badge badge-brand mr-1">Contoh</span><?php endif; ?>
+                                <?= e(BioBlock::TYPES[$block['type']]) ?>
                                 <?php if (!$block['is_active']): ?> · disembunyikan<?php endif; ?>
-                                <?php if (in_array($block['type'], ['link', 'product', 'announcement', 'social'], true)): ?> · <?= e(format_number($block['click_count'])) ?> klik<?php endif; ?>
+                                <?php if ($block['is_active'] && ($block['type'] === 'social' || in_array($block['type'], BioBlock::CLICKABLE, true))): ?> · <?= e(format_number($block['click_count'])) ?> klik<?php endif; ?>
                             </p>
                         </div>
                         <?php if ($canEdit): ?>
                             <div class="flex shrink-0 items-center">
-                                <?php foreach (['up' => ['↑', 'Naikkan', $index === 0], 'down' => ['↓', 'Turunkan', $index === count($blocks) - 1]] as $direction => $button): ?>
+                                <?php foreach (['up' => ['arrow-up', 'Naikkan', $index === 0], 'down' => ['arrow-down', 'Turunkan', $index === count($blocks) - 1]] as $direction => $button): ?>
                                     <form method="post" action="<?= $blockUrl ?>/move">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="direction" value="<?= $direction ?>">
-                                        <button class="btn-icon h-8 w-8" aria-label="<?= $button[1] ?>" title="<?= $button[1] ?>"<?= $button[2] ? ' disabled' : '' ?>><?= $button[0] ?></button>
+                                        <button class="btn-icon h-8 w-8" aria-label="<?= $button[1] ?>" title="<?= $button[1] ?>"<?= $button[2] ? ' disabled' : '' ?>><?= icon($button[0], 'h-4 w-4') ?></button>
                                     </form>
                                 <?php endforeach; ?>
                                 <form method="post" action="<?= $blockUrl ?>/toggle" class="hidden sm:block">
                                     <?= csrf_field() ?>
                                     <button class="btn-icon h-8 w-8" aria-label="<?= $block['is_active'] ? 'Sembunyikan' : 'Tampilkan' ?>" title="<?= $block['is_active'] ? 'Sembunyikan' : 'Tampilkan' ?>">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
-                                            <?php if (!$block['is_active']): ?><path d="M4 4l16 16"/><?php endif; ?>
-                                        </svg>
+                                        <?= icon($block['is_active'] ? 'eye' : 'eye-off', 'h-4 w-4') ?>
                                     </button>
                                 </form>
-                                <a class="btn-icon h-8 w-8" href="<?= $blockUrl ?>/edit" aria-label="Ubah" title="Ubah">✎</a>
+                                <a class="btn-icon h-8 w-8" href="<?= $blockUrl ?>/edit" aria-label="Ubah" title="Ubah"><?= icon('pencil', 'h-4 w-4') ?></a>
                             </div>
                         <?php endif; ?>
                     </li>
@@ -141,7 +147,7 @@ $full = $maxBlocks !== null && count($blocks) >= (int) $maxBlocks;
                     </div>
                 </div>
                 <details>
-                    <summary class="cursor-pointer text-sm font-semibold">SEO (judul &amp; deskripsi saat dibagikan)</summary>
+                    <summary class="cursor-pointer text-sm font-semibold">Judul &amp; deskripsi untuk Google dan saat dibagikan</summary>
                     <div class="mt-3 space-y-3">
                         <div>
                             <label class="label" for="seo_title">Judul</label>
@@ -154,6 +160,11 @@ $full = $maxBlocks !== null && count($blocks) >= (int) $maxBlocks;
                     </div>
                 </details>
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_published" value="1"<?= checked($published) ?>> Terbitkan halaman</label>
+                <label class="flex items-start gap-2 text-sm">
+                    <input type="checkbox" class="mt-0.5" name="is_indexable" value="1"<?= checked($indexable) ?>>
+                    <span>Izinkan mesin pencari (Google, dll.) menampilkan halaman ini
+                        <span class="block text-xs text-slate-500">Matikan bila halaman hanya untuk orang yang Anda beri link.</span></span>
+                </label>
                 <label class="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="show_branding" value="1"<?= checked($branding || !$plan['feature_remove_branding']) ?><?= $plan['feature_remove_branding'] ? '' : ' disabled' ?>>
                     Tampilkan label "Dibuat dengan Bioz"

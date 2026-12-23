@@ -10,7 +10,7 @@ declare(strict_types=1);
 return [
     // application routes
     'r', 'b', 'api', 'admin', 'dashboard', 'login', 'logout', 'register', 'signup', 'signin', 'sign-in', 'sign-up',
-    'forgot-password', 'reset-password', 'verify-email', 'email', 'password', 'report', 'pricing', 'invite',
+    'forgot-password', 'reset-password', 'verify-email', 'email', 'password', 'report', 'pricing', 'untuk', 'invite',
     'media', 'assets', 'static', 'public', 'storage', 'uploads', 'config', 'cron', 'database', 'core',
     'controllers', 'models', 'services', 'views', 'vendor', 'docs', 'tests', 'deploy', 'bin',
     'resources', 'node_modules',

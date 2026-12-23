@@ -540,10 +540,30 @@ VALUES
      1, 1, 1, 1, 1,
      1, 3);
 
+-- ==== 007_audiences_seo.sql ====
+
+-- Bioz migration 007: blocks for educators, creators and sellers; SEO options.
+
+ALTER TABLE bio_blocks
+    MODIFY type ENUM('profile', 'social', 'link', 'product', 'embed', 'announcement', 'divider',
+                     'schedule', 'faq', 'recipe', 'code', 'whatsapp') NOT NULL,
+    MODIFY data MEDIUMTEXT NULL;
+
+ALTER TABLE bio_pages
+    ADD COLUMN is_indexable TINYINT(1) NOT NULL DEFAULT 1 AFTER is_published;
+
+ALTER TABLE users
+    ADD COLUMN persona VARCHAR(40) NULL AFTER role;
+
+-- The Starter plan is no longer described as affiliate-only.
+UPDATE plans SET description = 'Untuk kreator, afiliator, dan penjual: alias kustom, kartu produk, dan UTM.'
+WHERE code = 'starter' AND description = 'Untuk kreator dan affiliate marketer: alias kustom, produk, dan UTM.';
+
 INSERT IGNORE INTO schema_migrations (version, applied_at) VALUES
     ('001_core_auth', UTC_TIMESTAMP()),
     ('002_links', UTC_TIMESTAMP()),
     ('003_bio', UTC_TIMESTAMP()),
     ('004_billing_analytics_moderation', UTC_TIMESTAMP()),
     ('005_api_webhooks_domains', UTC_TIMESTAMP()),
-    ('006_seed_plans', UTC_TIMESTAMP());
+    ('006_seed_plans', UTC_TIMESTAMP()),
+    ('007_audiences_seo', UTC_TIMESTAMP());

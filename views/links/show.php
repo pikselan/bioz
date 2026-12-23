@@ -3,9 +3,10 @@
     <div class="flex flex-wrap items-center gap-2"><?= $view->partial('partials/link-status', ['link' => $link]) ?></div>
     <p class="mt-3 flex flex-wrap items-center gap-2">
         <a class="link break-all text-lg" href="<?= e($shortUrl) ?>" target="_blank" rel="noopener"><?= e($shortUrl) ?></a>
-        <button type="button" class="btn-secondary py-1 text-xs" data-copy="<?= e($shortUrl) ?>">Salin</button>
+        <button type="button" class="btn-secondary py-1 text-xs" data-copy="<?= e($shortUrl) ?>"><?= icon('copy', 'h-4 w-4') ?> Salin</button>
+        <button type="button" class="btn-secondary py-1 text-xs" data-share="<?= e($shortUrl) ?>" data-share-title="<?= e($link['title'] ?: $link['slug']) ?>"><?= icon('qr-code', 'h-4 w-4') ?> Bagikan &amp; QR</button>
     </p>
-    <p class="mt-1 break-all text-sm text-slate-500">→ <?= e($link['destination_url']) ?></p>
+    <p class="mt-1 flex items-start gap-1.5 break-all text-sm text-slate-500"><?= icon('arrow-right', 'mt-0.5 h-4 w-4 shrink-0') ?><span class="min-w-0"><?= e($link['destination_url']) ?></span></p>
     <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div class="flex justify-between gap-3"><dt class="text-slate-500">Dibuat</dt><dd><?= e(format_datetime($link['created_at'])) ?></dd></div>
         <div class="flex justify-between gap-3"><dt class="text-slate-500">Klik terakhir</dt><dd><?= e(format_datetime($link['last_clicked_at'])) ?></dd></div>
@@ -40,7 +41,7 @@
 <div class="card mt-4 p-5">
     <div class="mb-3 flex items-center">
         <h2 class="font-bold">Klik harian</h2>
-        <a class="link ml-auto text-sm" href="/dashboard/analytics?link=<?= (int) $link['id'] ?>">Analitik lengkap →</a>
+        <a class="link ml-auto text-sm" href="/dashboard/analytics?link=<?= (int) $link['id'] ?>">Analitik lengkap <?= icon('arrow-right', 'inline h-4 w-4') ?></a>
     </div>
     <?= $view->partial('partials/bar-chart', ['daily' => $summary['daily'], 'key' => 'clicks', 'label' => 'Klik']) ?>
 </div>

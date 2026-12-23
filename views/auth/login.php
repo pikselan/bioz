@@ -1,5 +1,6 @@
 <div class="mx-auto max-w-md px-4 py-10">
     <div class="card p-6 sm:p-8">
+        <span class="icon-badge mb-3"><?= icon('lock', 'h-5 w-5') ?></span>
         <h1 class="text-2xl font-bold">Masuk ke Bioz</h1>
         <p class="mt-1 text-sm text-slate-500">Kelola shortlink dan halaman bio Anda.</p>
         <form method="post" action="/login" class="mt-6 space-y-4">

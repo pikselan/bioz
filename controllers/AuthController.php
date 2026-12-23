@@ -8,6 +8,7 @@ use Bioz\Core\HttpException;
 use Bioz\Core\Request;
 use Bioz\Core\Response;
 use Bioz\Core\ValidationException;
+use Bioz\Models\Persona;
 use Bioz\Services\AccountService;
 
 final class AuthController extends Controller
@@ -19,7 +20,7 @@ final class AuthController extends Controller
 
     public function showLogin(Request $request): Response
     {
-        return $this->view('auth/login', ['title' => 'Masuk'], 'public');
+        return $this->view('auth/login', ['title' => 'Masuk', 'robots' => 'noindex'], 'public');
     }
 
     public function login(Request $request): Response
@@ -47,7 +48,14 @@ final class AuthController extends Controller
     public function showRegister(Request $request): Response
     {
         $this->assertRegistrationOpen();
-        return $this->view('auth/register', ['title' => 'Daftar gratis'], 'public');
+        $persona = Persona::find((string) $request->query('untuk'));
+        return $this->view('auth/register', [
+            'title' => 'Daftar Gratis',
+            'description' => 'Buat akun Bioz gratis: halaman link bio dan shortlink untuk kreator, pengajar, pelajar, dan usaha.',
+            'canonical' => absolute_url('/register'),
+            'persona' => $persona === null ? '' : $persona['key'],
+            'personas' => Persona::all(),
+        ], 'public');
     }
 
     public function register(Request $request): Response
@@ -93,7 +101,7 @@ final class AuthController extends Controller
 
     public function showForgot(Request $request): Response
     {
-        return $this->view('auth/forgot', ['title' => 'Lupa password'], 'public');
+        return $this->view('auth/forgot', ['title' => 'Lupa password', 'robots' => 'noindex'], 'public');
     }
 
     public function forgot(Request $request): Response
@@ -112,7 +120,7 @@ final class AuthController extends Controller
 
     public function showReset(Request $request, string $token): Response
     {
-        $response = $this->view('auth/reset', ['title' => 'Atur password baru', 'token' => $token], 'public');
+        $response = $this->view('auth/reset', ['title' => 'Atur password baru', 'token' => $token, 'robots' => 'noindex'], 'public');
         // The token is in the URL: never leak it to other sites. Same-origin
         // referrers are kept so validation errors return to this form.
         $response->header('Referrer-Policy', 'same-origin');

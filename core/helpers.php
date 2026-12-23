@@ -31,6 +31,20 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Inline SVG icon (core/Icons) in the colour of the surrounding text. */
+function icon(string $name, string $class = 'h-5 w-5'): string
+{
+    return \Bioz\Core\Icons::svg($name, $class);
+}
+
+/** A schema.org block. "<" is hex-escaped so user text cannot close the tag. */
+function json_ld(array $node): string
+{
+    return '<script type="application/ld+json">'
+        . json_encode(['@context' => 'https://schema.org'] + $node, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+        . '</script>';
+}
+
 /** JSON for embedding inside HTML attributes or <script type="application/json">. */
 function json_attr($value): string
 {

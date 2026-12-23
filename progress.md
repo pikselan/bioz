@@ -1,7 +1,7 @@
 # Progress Bioz
 
-**Diperbarui:** 22 Desember 2026
-**Status:** kelima batch selesai dikerjakan. Sebelum dipakai di produksi, uji dulu hal di bagian "Belum diuji".
+**Diperbarui:** 24 Desember 2026
+**Status:** kelima batch dan batch lanjutan 6 (audiens, SEO, visual) selesai dikerjakan. Sebelum dipakai di produksi, uji dulu hal di bagian "Belum diuji".
 
 Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
@@ -14,6 +14,7 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 | 3 | Bio builder & kompresi upload | `[x]` Selesai |
 | 4 | Billing/kuota, admin, analitik | `[x]` Selesai |
 | 5 | REST API, `docs/API.md`, README lengkap | `[x]` Selesai |
+| 6 | Audiens lebih luas, SEO, visual SVG | `[x]` Selesai |
 
 ## Batch 1: fondasi
 
@@ -50,13 +51,23 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 - [x] Dashboard "API & Webhook"
 - [x] `docs/API.md` dan `README.md`
 
+## Batch 6: audiens, SEO, visual
+
+- [x] 12 peran (`config/personas.php`) dengan halaman `/untuk/<peran>`, template bio, dan pertanyaan peran saat daftar
+- [x] Blok baru: tombol WhatsApp, jadwal, tanya jawab, resep, kode/ID; ikon pada tombol link; produk bisa ditandai milik sendiri
+- [x] Bagikan & QR (SVG/PNG, dibuat di browser) untuk halaman bio dan shortlink
+- [x] SEO: `robots.txt`, `sitemap.xml`, kanonik, Open Graph + gambar, data terstruktur, opsi noindex
+- [x] Visual SVG: ikon Lucide di seluruh antarmuka, latar hero dan ajakan, ilustrasi alur; beranda dan halaman harga ditata ulang
+- [ ] Ukur dengan Google Search Console dan Rich Results Test setelah tayang (belum bisa dari lingkungan ini)
+
 ## Pengujian
 
-- `tests/run.php`: **78 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
+- `tests/run.php`: **86 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
 - `tests/lint.php`: semua file PHP bersih di 7.3 dan 8.4.
 - `database/schema.sql` berhasil diimpor ke database kosong.
 - Alur API dicoba lewat HTTP (buat, ubah, hapus shortlink; galat 400/401/404).
-- Screenshot Chromium desktop dan mobile halaman utama (tanpa error konsol atau pelanggaran CSP).
+- Screenshot Chromium desktop dan mobile halaman utama, halaman audiens, halaman bio, dan dashboard (tanpa error konsol atau pelanggaran CSP).
+- Dialog bagikan diuji di Chromium: QR hasil render terbaca oleh dekoder (OpenCV), unduhan SVG/PNG berjalan.
 
 ## Belum diuji (keterbatasan lingkungan pengembangan)
 

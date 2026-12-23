@@ -10,13 +10,37 @@ final class BioBlock extends Model
 
     const TYPES = [
         'link' => 'Tombol link',
-        'product' => 'Produk afiliasi',
+        'whatsapp' => 'Tombol WhatsApp',
+        'product' => 'Produk / jasa',
         'social' => 'Media sosial',
+        'schedule' => 'Jadwal',
+        'faq' => 'Tanya jawab',
+        'recipe' => 'Resep',
+        'code' => 'Kode / ID',
         'profile' => 'Judul & teks',
         'embed' => 'Video / musik',
         'announcement' => 'Pengumuman',
         'divider' => 'Pemisah',
     ];
+
+    /** Icon name (core/Icons) shown for each block type. */
+    const ICONS = [
+        'link' => 'link-2',
+        'whatsapp' => 'message-circle',
+        'product' => 'shopping-bag',
+        'social' => 'share-2',
+        'schedule' => 'calendar-clock',
+        'faq' => 'circle-question-mark',
+        'recipe' => 'chef-hat',
+        'code' => 'ticket',
+        'profile' => 'file-text',
+        'embed' => 'square-play',
+        'announcement' => 'megaphone',
+        'divider' => 'minus',
+    ];
+
+    /** Types with a clickable destination that is tracked through /b/{id}. */
+    const CLICKABLE = ['link', 'whatsapp', 'product', 'announcement', 'recipe', 'code'];
 
     public function listForPage(int $pageId, bool $activeOnly = false): array
     {

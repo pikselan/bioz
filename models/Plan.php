@@ -23,7 +23,7 @@ final class Plan extends Model
     /** Feature flag columns. */
     const FEATURES = [
         'feature_custom_alias' => 'Custom alias shortlink',
-        'feature_product_blocks' => 'Blok produk afiliasi',
+        'feature_product_blocks' => 'Kartu produk di halaman bio',
         'feature_utm_builder' => 'UTM builder & sub-ID otomatis',
         'feature_advanced_analytics' => 'Analitik lanjutan',
         'feature_export' => 'Ekspor CSV/XLSX',
