@@ -57,6 +57,16 @@ final class DeveloperController extends Controller
         return $this->page(null);
     }
 
+    /** The API guide shipped with the app, readable by any signed-in user. */
+    public function docs(Request $request): Response
+    {
+        $file = dirname(__DIR__) . '/docs/API.md';
+        if (!is_file($file)) {
+            throw new HttpException(404, 'Panduan API tidak tersedia.');
+        }
+        return Response::text((string) file_get_contents($file));
+    }
+
     private function page(?string $newToken): Response
     {
         $workspaceId = $this->workspaceId();

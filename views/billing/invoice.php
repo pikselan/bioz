@@ -49,7 +49,7 @@ $open = in_array($invoice['status'], ['pending', 'awaiting_confirmation'], true)
         <?php if ($open): ?>
             <form method="post" action="/dashboard/billing/invoices/<?= (int) $invoice['id'] ?>/cancel" data-confirm="Batalkan invoice ini?">
                 <?= csrf_field() ?>
-                <button class="btn-ghost text-rose-600">Batalkan invoice</button>
+                <button class="btn-ghost-danger">Batalkan invoice</button>
             </form>
         <?php endif; ?>
     </div>

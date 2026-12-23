@@ -51,7 +51,7 @@
         <?php endif; ?>
         <form method="post" action="/dashboard/domains/<?= (int) $domain['id'] ?>/delete" data-confirm="Hapus domain ini?" class="mt-3 text-right">
             <?= csrf_field() ?>
-            <button class="btn-ghost text-rose-600">Hapus domain</button>
+            <button class="btn-ghost-danger">Hapus domain</button>
         </form>
     </section>
 <?php endforeach; ?>

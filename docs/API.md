@@ -32,7 +32,7 @@ Key terikat pada satu workspace dan pada pengguna yang membuatnya. Key tidak ber
 | Starter | baca saja | 120/menit | 2 |
 | Premium | baca dan tulis | 600/menit | 10 |
 
-Setiap respons memuat `X-RateLimit-Limit`, `X-RateLimit-Remaining`, dan `X-RateLimit-Reset`. Bila terlampaui, API menjawab `429` dengan `Retry-After` (detik).
+Respons untuk API key yang valid memuat `X-RateLimit-Limit`, `X-RateLimit-Remaining`, dan `X-RateLimit-Reset`. Bila terlampaui, API menjawab `429` dengan `Retry-After` (detik).
 
 Membuat shortlink juga dibatasi 300 per jam per workspace, dan halaman bio 30 per jam.
 
@@ -107,7 +107,7 @@ Parameter `GET /links`: `q` (cari di judul, slug, URL, nama produk), `status` (`
 | Field | Tipe | Keterangan |
 |---|---|---|
 | `url` | teks | **Wajib saat membuat.** `http`/`https` publik |
-| `alias` | teks | 3–64 karakter; tanpa ini slug dibuat acak. Paket Starter ke atas |
+| `alias` | teks | 3–64 karakter, disimpan dengan huruf kecil; tanpa ini slug dibuat acak. Paket Starter ke atas |
 | `title` | teks | Bawaan: nama produk atau host tujuan |
 | `kind` | `standard` \| `affiliate` | Bawaan `standard` |
 | `redirect_type` | `301` \| `302` | Bawaan `302` |
@@ -237,7 +237,7 @@ Paket Premium. Atur di **Dashboard → API & Webhook** (maksimal 5 per workspace
 | `bio.updated` | `{id, slug, url}` — saat pengaturan halaman atau bloknya berubah |
 | `invoice.paid` | `{number, amount, plan, billing_cycle, period_end}` |
 | `subscription.updated` | `{plan, status, trial_ends_at, current_period_end}` — saat paket atau masa coba mulai berlaku atau diperpanjang (tidak saat berakhir) |
-| `ping` | `{message}` — dari tombol "Kirim uji" |
+| `ping` | `{message}` — dari tombol "Kirim uji"; tidak diulang bila gagal |
 
 Header: `X-Bioz-Event`, `X-Bioz-Delivery`, dan `X-Bioz-Signature: t=<unix>,v1=<hex>`. Nilai `v1` adalah HMAC-SHA256 dari `<t>.<body mentah>` dengan secret webhook. Contoh verifikasi:
 

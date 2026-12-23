@@ -52,7 +52,7 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
 ## Pengujian
 
-- `tests/run.php`: **77 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
+- `tests/run.php`: **78 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
 - `tests/lint.php`: semua file PHP bersih di 7.3 dan 8.4.
 - `database/schema.sql` berhasil diimpor ke database kosong.
 - Alur API dicoba lewat HTTP (buat, ubah, hapus shortlink; galat 400/401/404).

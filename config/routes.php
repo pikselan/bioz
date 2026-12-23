@@ -59,6 +59,7 @@ return static function (Router $router): void {
         $router->post('/settings/sessions/{id:\d+}/revoke', [SettingsController::class, 'revokeSession']);
 
         $router->get('/api', [DeveloperController::class, 'index']);
+        $router->get('/api/docs', [DeveloperController::class, 'docs']);
         $router->post('/api/keys', [DeveloperController::class, 'storeKey']);
         $router->post('/api/keys/{id:\d+}/revoke', [DeveloperController::class, 'revokeKey']);
         $router->post('/api/webhooks', [DeveloperController::class, 'storeWebhook']);

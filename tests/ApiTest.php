@@ -194,6 +194,11 @@ final class ApiTest extends TestCase
         $workspaceId = (int) $this->app->db()->value('SELECT current_workspace_id FROM users WHERE email = ?', ['ani@example.com']);
         $form = ['name' => 'Toko', 'scopes' => ['read', 'links:write'], 'expires_in' => '30'];
 
+        $docs = $browser->get('/dashboard/api/docs');
+        $this->assertStatus(200, $docs);
+        $this->assertSame('text/plain; charset=UTF-8', $docs->getHeader('Content-Type'));
+        $this->assertContains('# Bioz REST API v1', $docs->body());
+
         $browser->post('/dashboard/api/keys', $form);
         $this->assertTrue(isset($browser->flash('_errors')['name']), 'free plan has no API');
 

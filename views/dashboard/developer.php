@@ -4,7 +4,7 @@ $apiAllowed = $plan['api_access'] !== 'none';
 $oldScopes = (array) old('scopes', ['read']);
 $oldEvents = (array) old('events', ['link.created']);
 ?>
-<p class="text-sm text-slate-500">Hubungkan Bioz dengan aplikasi lain lewat REST API dan webhook. Panduan lengkap ada di <code>docs/API.md</code>.</p>
+<p class="text-sm text-slate-500">Hubungkan Bioz dengan aplikasi lain lewat REST API dan webhook. <a class="link" href="/dashboard/api/docs" target="_blank" rel="noopener">Baca panduan API</a></p>
 <?= field_error('quota') ?>
 
 <?php if ($newToken !== null): ?>
@@ -71,7 +71,7 @@ $oldEvents = (array) old('events', ['link.created']);
             </div>
             <form method="post" action="/dashboard/api/keys/<?= (int) $key['id'] ?>/revoke" data-confirm="Cabut key ini?">
                 <?= csrf_field() ?>
-                <button class="btn-ghost text-rose-600">Cabut</button>
+                <button class="btn-ghost-danger">Cabut</button>
             </form>
         </div>
     <?php endforeach; ?>
@@ -141,7 +141,7 @@ $oldEvents = (array) old('events', ['link.created']);
                 </form>
                 <form method="post" action="/dashboard/api/webhooks/<?= (int) $webhook['id'] ?>/delete" data-confirm="Hapus webhook?">
                     <?= csrf_field() ?>
-                    <button class="btn-ghost text-rose-600">Hapus</button>
+                    <button class="btn-ghost-danger">Hapus</button>
                 </form>
             </div>
         </div>

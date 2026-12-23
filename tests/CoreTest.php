@@ -13,6 +13,13 @@ use Bioz\Core\Validator;
 
 final class CoreTest extends TestCase
 {
+    public function testDatesUseIndonesianMonthNames(): void
+    {
+        $this->assertSame('22 Des 2026 10:00', format_datetime('2026-12-22 03:00:00'));
+        $this->assertSame('01 Mei 2027', format_datetime('2027-05-01 00:00:00', 'd M Y'));
+        $this->assertSame('2026-12-22', format_datetime('2026-12-22 03:00:00', 'Y-m-d'));
+    }
+
     public function testRouterParamsAndMethodErrors(): void
     {
         $router = new Router();

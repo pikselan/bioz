@@ -111,7 +111,9 @@ function format_datetime(?string $utc, string $format = 'd M Y H:i'): string
     }
     $date = new DateTime($utc, new DateTimeZone('UTC'));
     $date->setTimezone(new DateTimeZone((string) Application::instance()->config()->get('app.timezone', 'Asia/Jakarta')));
-    return $date->format($format);
+    $text = $date->format($format);
+    // Month names in Indonesian; only these four differ from English.
+    return strpos($format, 'M') === false ? $text : strtr($text, ['May' => 'Mei', 'Aug' => 'Agu', 'Oct' => 'Okt', 'Dec' => 'Des']);
 }
 
 function format_date(?string $utc): string
