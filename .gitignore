@@ -1,0 +1,22 @@
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+config/local.php
+
+# Runtime data
+storage/uploads/*
+!storage/uploads/.gitignore
+storage/logs/*
+!storage/logs/.gitignore
+storage/sessions/*
+!storage/sessions/.gitignore
+
+# Tooling (only needed to rebuild Tailwind CSS)
+node_modules/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

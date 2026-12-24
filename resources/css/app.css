@@ -1,0 +1,292 @@
+/*
+ * Source stylesheet. The compiled file public/assets/css/app.css is committed
+ * so servers without Node.js can run Bioz. Rebuild with: npm run build
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    [hidden] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    progress.meter { @apply block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-200 dark:bg-slate-800; }
+    progress.meter::-webkit-progress-bar { @apply bg-slate-200 dark:bg-slate-800; }
+    progress.meter::-webkit-progress-value { @apply bg-brand-500; }
+    progress.meter::-moz-progress-bar { @apply bg-brand-500; }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
+            disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900;
+    }
+    .btn-primary {
+        @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400;
+    }
+    .btn-secondary {
+        @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100
+            dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+    }
+    .btn-ghost {
+        @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+    .btn-danger {
+        @apply btn border border-rose-300 bg-white text-rose-700 hover:bg-rose-50
+            dark:border-rose-900 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950;
+    }
+    .btn-icon {
+        @apply inline-grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-300 dark:hover:bg-slate-800;
+    }
+    .btn-ghost-danger {
+        @apply btn text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-950 dark:hover:text-rose-300;
+    }
+    .card {
+        @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+    }
+    .label {
+        @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300;
+    }
+    .input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm
+            placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30
+            dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+    }
+    .hint {
+        @apply mt-1 text-xs text-slate-500 dark:text-slate-400;
+    }
+    .field-error {
+        @apply mt-1 text-sm text-rose-600 dark:text-rose-400;
+    }
+    .link {
+        @apply font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300;
+    }
+    .alert {
+        @apply mb-4 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm;
+    }
+    .alert-success {
+        @apply border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200;
+    }
+    .alert-error {
+        @apply border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200;
+    }
+    .alert-warning {
+        @apply border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200;
+    }
+    .nav-item {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900
+            dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+    .nav-item-active {
+        @apply bg-brand-50 text-brand-700 hover:bg-brand-50 dark:bg-brand-950 dark:text-brand-200 dark:hover:bg-brand-950;
+    }
+    .badge {
+        @apply inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+    .badge-brand {
+        @apply bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-200;
+    }
+    .badge-success {
+        @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200;
+    }
+    .badge-warning {
+        @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+    }
+    .badge-danger {
+        @apply bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200;
+    }
+    .badge-neutral {
+        @apply bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300;
+    }
+
+    /* Public bio pages; --accent comes from the page settings. */
+    .bio-body {
+        @apply relative z-0 min-h-screen bg-slate-50 dark:bg-slate-950;
+    }
+    .bio-bg-plain {
+        @apply bg-white dark:bg-slate-950;
+    }
+    .bio-bg-gradient::before,
+    .bio-bg-dots::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+    .bio-bg-gradient::before {
+        background: linear-gradient(180deg, var(--accent) 0%, transparent 70%);
+        opacity: 0.22;
+    }
+    .bio-bg-dots::before {
+        background-image: radial-gradient(var(--accent) 1.2px, transparent 1.6px);
+        background-size: 18px 18px;
+        opacity: 0.3;
+    }
+    .bio-accent {
+        background-color: var(--accent);
+        color: var(--accent-contrast);
+    }
+    .bio-button {
+        @apply bio-accent bio-shape relative flex min-h-[3.25rem] w-full items-center justify-center px-4 py-3 text-center
+            font-semibold shadow-sm transition hover:-translate-y-0.5 hover:brightness-110
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 dark:focus-visible:ring-white;
+    }
+    .bio-card {
+        @apply bio-shape border border-slate-200 bg-white/95 shadow-sm dark:border-slate-700 dark:bg-slate-900/95;
+    }
+    .bio-announcement {
+        border-color: var(--accent);
+    }
+    .bio-shape {
+        border-radius: 0.875rem;
+    }
+    .bio-thumb {
+        border-radius: 0.625rem;
+    }
+    .bio-shape-pill .bio-shape {
+        border-radius: 1.75rem;
+    }
+    .bio-shape-pill .bio-thumb {
+        border-radius: 9999px;
+    }
+    .bio-shape-square .bio-shape,
+    .bio-shape-square .bio-thumb {
+        border-radius: 0.25rem;
+    }
+
+    /* Marketing pages and dashboard decoration. */
+    .icon-badge {
+        @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-white shadow-sm;
+    }
+    .icon-badge-soft {
+        @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300;
+    }
+    .section-title {
+        @apply text-center text-2xl font-black tracking-tight sm:text-3xl;
+    }
+    .section-subtitle {
+        @apply mx-auto mt-2 max-w-2xl text-center text-slate-600 dark:text-slate-400;
+    }
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm
+            transition hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:text-brand-300;
+    }
+    .chip > svg {
+        @apply text-brand-500;
+    }
+    .hero-bg,
+    .cta-band {
+        background-position: center;
+        background-size: cover;
+    }
+    .float-chip {
+        @apply pointer-events-none absolute z-10 hidden items-center gap-2 rounded-full border border-slate-200 bg-white/95 py-1.5 pl-1.5 pr-3
+            text-xs font-bold shadow-lg sm:flex dark:border-slate-700 dark:bg-slate-900/95;
+    }
+    .phone {
+        @apply relative mx-auto w-[290px] max-w-full overflow-hidden rounded-[2.75rem] border-[10px] border-slate-900 bg-white shadow-2xl
+            dark:border-slate-700 dark:bg-slate-950;
+    }
+    .phone-screen {
+        @apply pointer-events-none relative h-[560px] select-none overflow-hidden text-left text-sm text-slate-800 dark:text-slate-100;
+    }
+    .phone-screen::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 4.5rem;
+        background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.96));
+    }
+    .dark .phone-screen::after {
+        background: linear-gradient(rgb(2 6 23 / 0), rgb(2 6 23 / 0.96));
+    }
+    .phone-url {
+        @apply absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit items-center gap-1 rounded-full bg-slate-900/85 px-3 py-1 font-mono text-[11px] text-white;
+    }
+    .mock-bg-plain {
+        @apply bg-white dark:bg-slate-950;
+    }
+    .mock-bg-gradient::before,
+    .mock-bg-dots::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+    .mock-bg-gradient::before {
+        background: linear-gradient(180deg, var(--accent) 0%, transparent 70%);
+        opacity: 0.22;
+    }
+    .mock-bg-dots::before {
+        background-image: radial-gradient(var(--accent) 1.2px, transparent 1.6px);
+        background-size: 18px 18px;
+        opacity: 0.3;
+    }
+
+    /* Bio blocks: schedule, FAQ, recipe, code and unedited template blocks. */
+    .bio-chip {
+        @apply bio-accent grid h-8 w-8 shrink-0 place-items-center rounded-lg;
+    }
+    .bio-heading {
+        @apply flex items-center gap-2 font-bold;
+    }
+    .bio-row {
+        @apply flex items-start gap-3 rounded-r-lg bg-slate-100/80 py-2 pl-3 pr-2 dark:bg-slate-800/70;
+        border-left: 3px solid var(--accent);
+    }
+    .bio-when {
+        @apply w-24 shrink-0 text-xs font-bold leading-5;
+    }
+    .bio-step {
+        @apply bio-accent grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold;
+    }
+    .bio-check {
+        @apply h-4 w-4 shrink-0;
+        accent-color: var(--accent);
+    }
+    .bio-check:checked + span {
+        @apply line-through opacity-60;
+    }
+    .bio-outline {
+        border: 2px solid var(--accent);
+    }
+    .bio-sample {
+        @apply relative rounded-2xl border-2 border-dashed border-brand-300 p-1.5 pt-6 opacity-70 dark:border-brand-700;
+    }
+    .bio-sample-label {
+        @apply absolute left-2 top-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 dark:text-brand-300;
+    }
+
+    /* Share dialog with QR code (built by app.js). */
+    .share-dialog {
+        @apply w-[min(92vw,22rem)] rounded-2xl border border-slate-200 bg-white p-0 text-center text-slate-800 shadow-2xl
+            backdrop:bg-slate-950/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+    }
+
+    /* Choice tiles (template and icon pickers) and block buttons. */
+    .option-tile {
+        @apply flex h-full cursor-pointer flex-col items-center gap-2 rounded-xl border border-slate-200 p-3 text-center text-xs font-semibold transition
+            hover:border-brand-300 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:ring-2 peer-checked:ring-brand-500/40
+            peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 dark:border-slate-700 dark:peer-checked:bg-brand-950;
+    }
+    .block-tile {
+        @apply flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 p-3 text-center text-xs font-semibold transition
+            hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500
+            dark:border-slate-700 dark:hover:bg-brand-950;
+    }
+
+    .theme-icon-light,
+    .theme-icon-dark,
+    .theme-icon-system {
+        display: none;
+    }
+    html[data-theme-mode='light'] .theme-icon-light,
+    html[data-theme-mode='dark'] .theme-icon-dark,
+    html[data-theme-mode='system'] .theme-icon-system,
+    html:not([data-theme-mode]) .theme-icon-system {
+        display: block;
+    }
+}

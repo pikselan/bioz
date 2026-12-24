@@ -1,0 +1,12 @@
+{
+  "name": "bioz-assets",
+  "private": true,
+  "description": "Build tooling for the Bioz stylesheet (not needed on the server).",
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.js -i resources/css/app.css -o public/assets/css/app.css --minify",
+    "watch": "tailwindcss -c tailwind.config.js -i resources/css/app.css -o public/assets/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}
