@@ -14,6 +14,8 @@ use Bioz\Models\BlockedDomain;
 use Bioz\Models\CustomDomain;
 use Bioz\Models\Link;
 use Bioz\Models\Slug;
+use Bioz\Models\User;
+use Bioz\Models\Workspace;
 use PDOException;
 
 /**
@@ -26,6 +28,10 @@ final class LinkService extends Service
     const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
     const ALIAS_PATTERN = '/^[a-z0-9][a-z0-9_-]{2,63}$/i';
     const DEFAULT_DISCLOSURE = 'Link ini adalah link afiliasi. Kami dapat menerima komisi dari pembelian Anda, tanpa biaya tambahan bagi Anda.';
+    /** Homepage trial links: letters-only slugs, one active link per device. */
+    const GUEST_SLUG_LENGTH = 7;
+    const GUEST_EXPIRY_DAYS = 3;
+    const GUEST_ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
     const ROUTE_TYPES = ['country' => 'Negara', 'device' => 'Perangkat', 'os' => 'Sistem operasi'];
     const MAX_ROUTES = 10;
 
@@ -153,6 +159,151 @@ final class LinkService extends Service
             }
         }
         throw new \RuntimeException('Could not generate a unique slug');
+    }
+
+    /** Letters-only slug for homepage trial links (a-z, case-insensitive). */
+    public function generateGuestSlug(): string
+    {
+        $slugs = $this->model(Slug::class);
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $length = self::GUEST_SLUG_LENGTH + intdiv($attempt, 5);
+            $slug = '';
+            for ($i = 0; $i < $length; $i++) {
+                $slug .= self::GUEST_ALPHABET[random_int(0, 25)];
+            }
+            if ($slugs->isUnused($slug)) {
+                return $slug;
+            }
+        }
+        throw new \RuntimeException('Could not generate a unique guest slug');
+    }
+
+    /** The one workspace that owns every homepage trial link. */
+    public function guestSystemWorkspace(): array
+    {
+        $existing = $this->db()->one('SELECT * FROM workspaces WHERE is_guest_system = 1 LIMIT 1');
+        if ($existing !== null) {
+            return $existing;
+        }
+        try {
+            return $this->db()->transaction(function () {
+                $existing = $this->db()->one('SELECT * FROM workspaces WHERE is_guest_system = 1 LIMIT 1');
+                if ($existing !== null) {
+                    return $existing;
+                }
+                $userId = $this->model(User::class)->create([
+                    'name' => 'Tamu Bioz',
+                    'email' => 'tamu-' . bin2hex(random_bytes(8)) . '@bioz.invalid',
+                    'password_hash' => '!',
+                    'role' => 'user',
+                    'status' => 'active',
+                    'created_at' => now_utc(),
+                    'updated_at' => now_utc(),
+                ]);
+                $workspaceId = $this->model(Workspace::class)->createFor($userId, 'Shortlink tamu');
+                // Only one row may carry the marker (unique key on a nullable column).
+                $this->db()->update('workspaces', ['is_guest_system' => 1], 'id = ?', [$workspaceId]);
+                $this->db()->update('users', ['current_workspace_id' => $workspaceId], 'id = ?', [$userId]);
+                return $this->db()->one('SELECT * FROM workspaces WHERE id = ?', [$workspaceId]);
+            });
+        } catch (PDOException $exception) {
+            if (!Database::isDuplicateKey($exception)) {
+                throw $exception;
+            }
+            $existing = $this->db()->one('SELECT * FROM workspaces WHERE is_guest_system = 1 LIMIT 1');
+            if ($existing === null) {
+                throw $exception;
+            }
+            return $existing;
+        }
+    }
+
+    /** The still-active trial link for this device (or network), if any. */
+    public function activeGuestForDevice(string $deviceHash, string $ipHash): ?array
+    {
+        if ($deviceHash === '' && $ipHash === '') {
+            return null;
+        }
+        return $this->db()->one(
+            "SELECT * FROM links
+             WHERE is_guest_trial = 1 AND deleted_at IS NULL AND suspended_at IS NULL AND is_active = 1
+               AND (expires_at IS NULL OR expires_at > ?)
+               AND (guest_device_hash = ? OR guest_ip_hash = ?)
+             ORDER BY created_at DESC, id DESC LIMIT 1",
+            [now_utc(), $deviceHash, $ipHash]
+        );
+    }
+
+    /**
+     * Create the single homepage trial link for a device. The slug is random
+     * letters only and the link expires after GUEST_EXPIRY_DAYS days.
+     */
+    public function createGuestTrial(string $url, string $deviceHash, string $ipHash): array
+    {
+        $destination = $this->checkDestination($url, 'url');
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            try {
+                $link = $this->db()->transaction(function () use ($destination, $deviceHash, $ipHash) {
+                    if ($this->activeGuestForDevice($deviceHash, $ipHash) !== null) {
+                        throw ValidationException::single(
+                            'url',
+                            'Perangkat ini sudah punya 1 shortlink tamu yang aktif. Tunggu sampai kedaluwarsa, atau daftar gratis untuk link permanen tanpa batas.',
+                            'guest_limit'
+                        );
+                    }
+                    $workspace = $this->guestSystemWorkspace();
+                    $slug = $this->generateGuestSlug();
+                    $now = now_utc();
+                    $id = $this->model(Link::class)->create([
+                        'workspace_id' => (int) $workspace['id'],
+                        'user_id' => (int) $workspace['owner_id'],
+                        'slug' => $slug,
+                        'is_custom' => 0,
+                        'title' => mb_substr(UrlGuard::host($destination), 0, 190),
+                        'destination_url' => $destination,
+                        'kind' => 'standard',
+                        'redirect_type' => 302,
+                        'is_active' => 1,
+                        'expires_at' => now_utc(self::GUEST_EXPIRY_DAYS * 86400),
+                        'is_guest_trial' => 1,
+                        'guest_device_hash' => $deviceHash === '' ? null : $deviceHash,
+                        'guest_ip_hash' => $ipHash === '' ? null : $ipHash,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                    $this->model(Slug::class)->claim($slug, (int) $workspace['id'], 'link', $id);
+                    return $this->model(Link::class)->find($id);
+                });
+                break;
+            } catch (PDOException $exception) {
+                // A concurrent request won the same random slug; draw another.
+                if (!Database::isDuplicateKey($exception) || $attempt === 2) {
+                    throw $exception;
+                }
+            }
+        }
+        // No audit row on purpose: creating a trial link must not store the
+        // creator's raw IP address (only the keyed hashes above are kept).
+        return $link;
+    }
+
+    /** Hard-delete trial links whose 3 days are over (called from cron). */
+    public function purgeExpiredGuestTrials(): int
+    {
+        $rows = $this->db()->all(
+            'SELECT id, slug FROM links WHERE is_guest_trial = 1 AND deleted_at IS NULL AND expires_at IS NOT NULL AND expires_at <= ?',
+            [now_utc()]
+        );
+        $purged = 0;
+        foreach ($rows as $row) {
+            $this->db()->transaction(function () use ($row) {
+                $this->db()->delete('click_events', 'link_id = ?', [(int) $row['id']]);
+                $this->db()->delete('slugs', 'slug = ?', [$row['slug']]);
+                $this->db()->delete('links', 'id = ?', [(int) $row['id']]);
+            });
+            $purged++;
+        }
+        return $purged;
     }
 
     /** Validate $input into column values, keeping $existing values for absent keys. */

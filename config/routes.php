@@ -34,6 +34,7 @@ use Bioz\Core\Router;
  */
 return static function (Router $router): void {
     $router->get('/', [HomeController::class, 'index'], ['domain' => true]);
+    $router->post('/coba-shortlink', [HomeController::class, 'storeGuestShortlink']);
     $router->get('/pricing', [HomeController::class, 'pricing']);
     $router->get('/untuk', [AudienceController::class, 'index']);
     $router->get('/untuk/{persona:[a-z0-9-]+}', [AudienceController::class, 'show']);

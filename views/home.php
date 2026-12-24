@@ -1,6 +1,8 @@
 <?php
 /**
  * @var array $plans, $faq, $personas
+ * @var bool $loggedIn
+ * @var array|null $guestLink active homepage trial link for this device
  * @var array $items example blocks of the "kuliner" persona
  */
 
@@ -53,6 +55,7 @@ $features = [
                     <li class="flex items-center gap-1.5"><?= icon('circle-check', 'h-4 w-4 text-brand-600 dark:text-brand-400') ?><?= e($point) ?></li>
                 <?php endforeach; ?>
             </ul>
+            <?= $view->partial('partials/guest-shortlink', ['loggedIn' => $loggedIn ?? false, 'guestLink' => $guestLink ?? null]) ?>
             <div class="mt-8">
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saya seorang…</p>
                 <div class="mt-2 flex flex-wrap justify-center gap-2 lg:justify-start">

@@ -17,6 +17,7 @@ use Bioz\Models\UserToken;
 use Bioz\Models\WebhookDelivery;
 use Bioz\Services\AnalyticsService;
 use Bioz\Services\BillingService;
+use Bioz\Services\LinkService;
 use Bioz\Services\WebhookService;
 
 $app = bioz_app();
@@ -31,6 +32,7 @@ try {
     ];
     $webhooks = $app->get(WebhookService::class)->retryDue();
     echo 'webhook: ' . $webhooks['delivered'] . ' terkirim, ' . $webhooks['failed'] . " gagal\n";
+    $report['guest_shortlinks'] = $app->get(LinkService::class)->purgeExpiredGuestTrials();
     $billing = $app->get(BillingService::class)->expire();
     echo 'penagihan: ' . $billing['subscriptions'] . ' langganan berakhir, ' . $billing['invoices'] . " invoice kedaluwarsa\n";
 } catch (Throwable $exception) {

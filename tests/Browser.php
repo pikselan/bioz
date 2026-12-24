@@ -19,6 +19,8 @@ final class Browser
     public $ip = '203.0.113.10';
     /** @var string */
     public $host = 'bioz.test';
+    /** @var array cookie name => value, captured from Set-Cookie headers */
+    public $cookies = [];
 
     public function __construct(Application $app)
     {
@@ -73,6 +75,7 @@ final class Browser
     {
         $this->app->useArraySession($this->store);
         $request = new Request($method, $uri, $options + [
+            'cookies' => $this->cookies,
             'post' => $data,
             'headers' => $headers,
             'server' => [
@@ -85,6 +88,19 @@ final class Browser
         ]);
         $response = $this->app->handle($request);
         $this->app->runDeferred(); // as public/index.php does after sending
+        $setCookie = (string) $response->getHeader('Set-Cookie');
+        if ($setCookie !== '') {
+            $pair = trim(explode(';', $setCookie)[0]);
+            $equals = strpos($pair, '=');
+            if ($equals > 0) {
+                $name = substr($pair, 0, $equals);
+                if (stripos($setCookie, 'Max-Age=0') === false) {
+                    $this->cookies[$name] = substr($pair, $equals + 1);
+                } else {
+                    unset($this->cookies[$name]);
+                }
+            }
+        }
         return $response;
     }
 }

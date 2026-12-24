@@ -11,7 +11,7 @@ return [
     // application routes
     'r', 'b', 'api', 'admin', 'dashboard', 'login', 'logout', 'register', 'signup', 'signin', 'sign-in', 'sign-up',
     'forgot-password', 'reset-password', 'verify-email', 'email', 'password', 'report', 'pricing', 'untuk', 'invite',
-    'media', 'assets', 'static', 'public', 'storage', 'uploads', 'config', 'cron', 'database', 'core',
+    'media', 'assets', 'static', 'public', 'storage', 'uploads', 'config', 'cron', 'database', 'core', 'coba-shortlink',
     'controllers', 'models', 'services', 'views', 'vendor', 'docs', 'tests', 'deploy', 'bin',
     'resources', 'node_modules',
     // account / product words

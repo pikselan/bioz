@@ -1,7 +1,7 @@
 # Progress Bioz
 
 **Diperbarui:** 24 Desember 2026
-**Status:** kelima batch dan batch lanjutan 6 (audiens, SEO, visual) selesai dikerjakan. Sebelum dipakai di produksi, uji dulu hal di bagian "Belum diuji".
+**Status:** kelima batch, batch lanjutan 6 (audiens, SEO, visual), dan batch 7 (shortlink tamu) selesai dikerjakan. Sebelum dipakai di produksi, uji dulu hal di bagian "Belum diuji".
 
 Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 
@@ -15,6 +15,7 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 | 4 | Billing/kuota, admin, analitik | `[x]` Selesai |
 | 5 | REST API, `docs/API.md`, README lengkap | `[x]` Selesai |
 | 6 | Audiens lebih luas, SEO, visual SVG | `[x]` Selesai |
+| 7 | Shortlink tamu di banner beranda | `[x]` Selesai |
 
 ## Batch 1: fondasi
 
@@ -60,9 +61,15 @@ Keterangan: `[x]` selesai dan teruji · `[~]` sebagian · `[ ]` belum
 - [x] Visual SVG: ikon Lucide di seluruh antarmuka, latar hero dan ajakan, ilustrasi alur; beranda dan halaman harga ditata ulang
 - [ ] Ukur dengan Google Search Console dan Rich Results Test setelah tayang (belum bisa dari lingkungan ini)
 
+## Batch 7: shortlink tamu
+
+- [x] Form "Coba shortlink tanpa daftar" di banner beranda; pengguna masuk diarahkan ke dashboard
+- [x] Alias acak huruf kecil saja (7 karakter), kedaluwarsa tepat 3 hari, satu link aktif per perangkat (cookie perangkat + hash IP, hanya hash yang disimpan)
+- [x] Link tamu tinggal di workspace sistem khusus (migrasi 008) sehingga alur slug/redirect/analitik yang ada terpakai; yang kedaluwarsa dibersihkan `cron/cleanup.php`
+
 ## Pengujian
 
-- `tests/run.php`: **86 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
+- `tests/run.php`: **90 lulus, 0 gagal** di PHP 7.3.33 dan 8.0.30, MariaDB 10.11.
 - `tests/lint.php`: semua file PHP bersih di 7.3 dan 8.4.
 - `database/schema.sql` berhasil diimpor ke database kosong.
 - Alur API dicoba lewat HTTP (buat, ubah, hapus shortlink; galat 400/401/404).

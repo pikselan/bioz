@@ -38,7 +38,7 @@ final class Slug extends Model
         }
         return $this->db->one(
             "SELECT s.* FROM slugs s LEFT JOIN links l ON s.target_type = 'link' AND l.id = s.target_id
-             WHERE s.slug = ? AND s.target_id IS NOT NULL AND (s.target_type = 'bio' OR l.is_custom = 1)",
+             WHERE s.slug = ? AND s.target_id IS NOT NULL AND (s.target_type = 'bio' OR l.is_custom = 1 OR l.is_guest_trial = 1)",
             [$lower]
         );
     }

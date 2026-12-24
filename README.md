@@ -11,6 +11,7 @@ SaaS shortlink, link afiliasi, dan halaman bio untuk **bioz.my.id**, untuk siapa
 - **Halaman bio:** 12 jenis blok (tombol link berikon, WhatsApp, produk/jasa, media sosial, jadwal, tanya jawab, resep, kode/ID dengan tombol salin, judul & teks, video/musik, pengumuman, pemisah); urut seret; tema terang/gelap; gambar dikompres otomatis.
 - **Template per peran:** pilih peran saat mendaftar atau membuat halaman, lalu isi blok contohnya (contoh tersembunyi dari publik sampai diisi).
 - **Bagikan & QR:** salin link, unduh QR SVG/PNG. QR dibuat di browser, tanpa layanan luar.
+- **Coba tanpa daftar:** form di banner beranda membuat satu shortlink tamu per perangkat (alias huruf acak, kedaluwarsa 3 hari) untuk mencoba-coba. Perangkat dikenali dari cookie dan hash IP; link kedaluwarsa dibersihkan cron.
 - **Analitik:** klik dan kunjungan harian, sumber, perangkat, negara, CTR per blok, ekspor CSV/XLSX. Alamat IP pengunjung tidak disimpan.
 - **Billing prabayar:** transfer manual, Midtrans, Xendit, Tripay, masa coba dan masa tenggang.
 - **Tim & domain kustom:** peran owner/admin/editor/viewer; domain sendiri dengan verifikasi DNS.
